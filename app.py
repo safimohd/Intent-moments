@@ -12,7 +12,7 @@ from engine.auction import CATEGORY_CPM, run_auction
 from engine.creative import ad_html
 from engine.page import classify_keywords, classify_llm, profile_from_article
 from engine.referral import SOURCES
-from engine.score import WEIGHTS, run
+from engine.score import WEIGHTS, run, stage_for
 from simulate import CTR_BY_STAGE, simulate
 
 st.set_page_config(page_title="Intent Moments | Prototype", page_icon="🎯", layout="wide")
@@ -238,7 +238,7 @@ def secrets():
 with st.sidebar:
     st.markdown("### Intent Moments")
     st.caption("Contextual targeting that scores why a reader is here, without cookies or personal data.")
-    st.markdown("**How to use**\n1. *Watch it live*: load a page as Meera, Kabir or Arjun\n2. Compare side by side, or build your own reader\n3. See what Rahul and Priya get\n4. Look under the hood")
+    st.markdown("**How to use**\n1. *Watch it live*: load a page as Meera, Kabir or Arjun\n2. Compare side by side, or build your own reader\n3. See what Rahul and Priya get\n4. Look under the hood\n5. See what is coming next")
     st.divider()
     st.markdown("**AI page reader**")
     keys = available_keys(secrets())
@@ -283,10 +283,10 @@ for i, (col, (h, b)) in enumerate(zip(cols, STEPS), start=1):
                  unsafe_allow_html=True)
 st.write("")
 guide("Start with tab 1: pick an article, a reader and an ad server, and watch the ad slot fill live. Then tabs 2 and 3 show who makes money from it, "
-      "and tab 4 shows it is fast and private.", "START HERE")
+      "tab 4 shows it is fast and private, and tab 5 shows where it goes next.", "START HERE")
 
-tab_demo, tab_adv, tab_pub, tab_hood = st.tabs(
-    ["1. Live demo", "2. Advertiser view (Rahul)", "3. Publisher view (Priya)", "4. Under the hood"])
+tab_demo, tab_adv, tab_pub, tab_hood, tab_next = st.tabs(
+    ["1. Live demo", "2. Advertiser view (Rahul)", "3. Publisher view (Priya)", "4. Under the hood", "5. What's next 🚀"])
 
 # ---------- LIVE DEMO ----------
 with tab_demo:
@@ -585,3 +585,94 @@ with tab_hood:
         "- **Confidence:** 3 signals High, 2 Medium, page only Low. Low confidence never gets Ready-to-act deals\n"
         "- **Auction:** first-price; advertisers bid on intent deals; for scores of 80+ the publisher floor is the one-label CPM\n"
         "- **Search referrers** usually hide the query, so the referral score relies on the source type unless a topic is present")
+
+
+# ---------- WHAT'S NEXT ----------
+with tab_next:
+    guide("The MVP reads three signals because they can ship in a quarter. The score is the platform: every new signal "
+          "or feedback loop makes it sharper. The previews below are <b>coming soon</b> features, shown with illustrative numbers.",
+          "FROM READING A MOMENT TO SELLING MOMENTS EVERYWHERE")
+    PHASES = [
+        ("LIVE IN THIS PROTOTYPE", "Phase 1: Read the moment", "Months 0 to 3",
+         "Page, arrival and journey become one 0 to 100 score. Pilot with 5 to 10 publishers in Finance, Auto and Travel."),
+        ("COMING SOON", "Phase 2: Read it better", "Months 3 to 6",
+         "Add scroll depth, dwell time and tool use. AI reads long-tail pages. The score updates while the reader reads."),
+        ("COMING SOON", "Phase 3: Learn what pays", "Months 6 to 12",
+         "Advertisers share conversions in aggregate, with no user IDs. Weights learn per vertical which moments convert."),
+        ("COMING SOON", "Phase 4: Sell moments everywhere", "Year 2",
+         "The score travels in every bid request to every DSP, and extends to app, video and AI-answer traffic."),
+    ]
+    cols = st.columns(4, gap="small")
+    for i, (col, (tag, h, when, b)) in enumerate(zip(cols, PHASES)):
+        tag_col = PURPLE if i == 0 else PINK
+        col.markdown(
+            f'<div class="im-step" style="min-height:190px;{"border:2px solid " + PURPLE if i == 0 else ""}">'
+            f'<div style="font-size:.68rem;letter-spacing:1.2px;font-weight:800;color:{tag_col}">{tag}</div>'
+            f'<div class="h" style="margin-top:4px">{h}</div><div class="im-muted" style="font-size:.8rem">{when}</div>'
+            f'<div class="b">{b}</div></div>', unsafe_allow_html=True)
+
+    st.write("")
+    head("PREVIEW, PHASE 2: THE SCORE RISES WHILE KABIR READS")
+    art = ARTICLES["fin_sip"]
+    prof = profile_from_article(art)
+    base, _ = serve(prof, "Email newsletter", "", [])
+    a, b = st.columns([1, 1.1], gap="large")
+    with a:
+        st.markdown(f"Kabir opened the SIP article from a newsletter. On arrival he scores **{base['score']}** (Researching). "
+                    "Now watch what he does on the page.")
+        scroll = st.slider("Scroll depth (%)", 0, 100, 20, step=10)
+        dwell = st.slider("Time on page (seconds)", 0, 240, 30, step=15)
+        tool = st.checkbox("Used the SIP returns calculator on the page")
+        boost = round(min(scroll, 100) / 100 * 10 + min(dwell, 180) / 180 * 8 + (10 if tool else 0))
+        live = min(100, base["score"] + boost)
+        stage = stage_for(live)
+        auc2 = run_auction(prof["vertical"], live, base["confidence"])
+        st.caption(f"In-page boost: scroll up to +10, time up to +8, tool use +10. Boost now: +{boost}.")
+    with b:
+        st.plotly_chart(gauge(live, stage, 200), width="stretch", config={"displayModeBar": False}, key="g_next")
+        st.markdown(f'<div style="text-align:center;margin-top:-14px"><span class="im-stage" style="color:{STAGE_COL[stage]}">{stage}</span> '
+                    f'<span class="im-muted">(was {base["score"]} on arrival)</span></div>', unsafe_allow_html=True)
+        if auc2["winner"]:
+            st.markdown(f'<div style="display:flex;justify-content:center;margin-top:10px">{ad_html(auc2["winner"])}</div>',
+                        unsafe_allow_html=True)
+            st.caption(f"Next ad slot on the page: {auc2['winner']['advertiser']} at Rs {auc2['winner']['bid_cpm']} CPM")
+    st.markdown('<div class="im-strip">Phase 2 turns a Researching reader into a Ready-to-act one in the same visit, and the next ad slot knows it.</div>',
+                unsafe_allow_html=True)
+
+    st.write("")
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        head("PREVIEW, PHASE 3: WEIGHTS THAT LEARN")
+        st.markdown("Today every vertical uses the same 40 / 30 / 30 split. With conversion feedback, each vertical learns its own.")
+        W = pd.DataFrame({
+            "Vertical": ["MVP (all)", "Finance", "Auto", "Travel"],
+            "Page": [40, 35, 30, 45], "Arrival": [30, 25, 25, 35], "Journey": [30, 40, 45, 20],
+        })
+        fig = go.Figure()
+        for sig, colr in [("Page", PURPLE), ("Arrival", "#B79BF0"), ("Journey", PINK)]:
+            fig.add_bar(y=W.Vertical, x=W[sig], name=sig, orientation="h", marker_color=colr,
+                        text=W[sig].astype(str) + "%", textposition="inside")
+        fig.update_layout(barmode="stack", height=260, margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h"),
+                          xaxis=dict(visible=False), yaxis=dict(autorange="reversed"),
+                          paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        st.caption("Illustrative: Finance and Auto buyers research across many pages, so the journey matters more. "
+                   "Travel bookings follow inspiration, so the page and arrival matter more.")
+    with c2:
+        head("PREVIEW, PHASE 4: THE SCORE IN EVERY BID REQUEST")
+        st.markdown("The score becomes a standard field that any DSP can bid on, not only Media.net's own demand.")
+        st.code("""{
+  "id": "req-8f2c",
+  "site": {"page": "moneydaily.in/investing/best-sip-plans-2027",
+           "cat": ["IAB13"]},
+  "imp": [{"banner": {"w": 300, "h": 250}}],
+  "ext": {
+    "intent_moment": {
+      "score": 87,
+      "stage": "ready_to_act",
+      "confidence": "high",
+      "signals": ["page", "arrival", "journey"]
+    }
+  }
+}""", language="json")
+        st.caption("No user ID, cookie or IP inside the signal: only the moment.")
