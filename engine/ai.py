@@ -21,7 +21,7 @@ def available_keys(secrets):
     return [prov for prov, env, _, _ in CANDIDATES if _key(env, secrets)]
 
 
-PREFER = ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4.1-nano", "gpt-5-mini", "gpt-5-nano", "gpt-4o",
+PREFER = ["gpt-5.4-nano", "nano", "luna", "gpt-4o-mini", "gpt-4.1-mini", "gpt-4.1-nano", "gpt-5-mini", "gpt-5-nano", "gpt-4o",
           "llama-3.3-70b", "llama-3.1-8b", "llama-4", "qwen", "mistral", "deepseek-v3", "gemma"]
 SKIP = ["embed", "whisper", "tts", "dall-e", "image", "audio", "realtime", "moderation", "transcribe",
         "search", "vision", "guard", "rerank", "flux", "stable", "instruct-v0", "base", "-reasoning", "o1", "o3"]
@@ -83,7 +83,7 @@ def find_working_model(secrets):
             log.append(f"{prov}: no key set")
             continue
         key = str(key).strip().strip('"').strip("'")
-        kw = {"api_key": key, "timeout": 20}
+        kw = {"api_key": key, "timeout": 45}
         if base:
             kw["base_url"] = base
         client = OpenAI(**kw)
