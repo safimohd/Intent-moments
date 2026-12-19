@@ -2,8 +2,9 @@
 from engine import SITE_PAGES
 
 
-def score_session(prior_page_ids, vertical):
-    prior = [SITE_PAGES[p] for p in prior_page_ids if p in SITE_PAGES]
+def score_session(prior_page_ids, vertical, extra=None):
+    """extra: pages typed in by the user, as dicts with title and vertical."""
+    prior = [SITE_PAGES[p] for p in prior_page_ids if p in SITE_PAGES] + list(extra or [])
     related = [p for p in prior if p["vertical"] == vertical]
     n = len(related)
     if not prior:

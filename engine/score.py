@@ -28,7 +28,7 @@ def combine(page, ref, ses):
     return score, contrib, confidence, present
 
 
-def run(page_profile, source, topic, prior_pages):
+def run(page_profile, source, topic, prior_pages, extra_pages=None):
     """Run one ad request through the engine, timing each step."""
     timings = {}
     t0 = time.perf_counter()
@@ -40,7 +40,7 @@ def run(page_profile, source, topic, prior_pages):
     timings["Read the arrival"] = time.perf_counter() - t1
 
     t2 = time.perf_counter()
-    ses = score_session(prior_pages, page["vertical"])
+    ses = score_session(prior_pages, page["vertical"], extra_pages)
     timings["Read the journey"] = time.perf_counter() - t2
 
     t3 = time.perf_counter()

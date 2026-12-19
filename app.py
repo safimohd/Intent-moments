@@ -207,13 +207,18 @@ def publisher_page(art, src_header, ad=None, waiting=False):
 </div>"""
 
 
-def serve(profile, source, topic, prior):
+def serve(profile, source, topic, prior, extra=None):
     t0 = time.perf_counter()
-    res = run(profile, source, topic, prior)
+    res = run(profile, source, topic, prior, extra)
     auc = run_auction(profile["vertical"], res["score"], res["confidence"])
     res["timings"]["Auction"] = auc["ms"]
     res["total_ms"] = (time.perf_counter() - t0) * 1000
     return res, auc
+
+
+@st.cache_data(show_spinner=False, max_entries=200)
+def read_with_ai(text, title, model, _client):
+    return classify_llm(text, _client, model, title)
 
 
 @st.cache_data(show_spinner=False)
@@ -425,7 +430,7 @@ with tab_demo:
                 if use_ai and ai:
                     try:
                         with st.spinner("AI is reading the page..."):
-                            prof = classify_llm(c_body, ai[2], ai[1], c_title)
+                            prof = read_with_ai(c_body, c_title, ai[1], ai[2])
                     except Exception as e:
                         st.warning(f"AI reader failed ({type(e).__name__}), using the keyword reader instead.")
                         prof = classify_keywords(c_body, c_title)
@@ -450,14 +455,35 @@ with tab_demo:
             st.caption("Before landing on this article, which other pages of the same website did this reader open in this visit? "
                        "Example: Meera read the SIP calculator and ELSS vs PPF on moneydaily.in, then opened this SIP article. "
                        "Two related pages in a row means research mode. Kept only for this visit, cleared when the tab closes.")
-            prior = st.multiselect("Earlier pages on this site (same-topic pages listed first)",
-                                   sorted([p for p in SITE_PAGES if p != art.get("id")],
-                                          key=lambda p: SITE_PAGES[p]["vertical"] != prof["vertical"]),
-                                   format_func=lambda p: f"{SITE_PAGES[p]['title']}  ({SITE_PAGES[p]['vertical']})")
+            extra = []
+            if choice is None:
+                prior = []
+                st.markdown("Type the titles of up to 3 pages this reader opened before (leave blank if none):")
+                for i, ph in enumerate(["e.g. CAT 2027 cutoffs for IIM Ahmedabad", "e.g. Best CAT mock test series compared", ""], start=1):
+                    t = st.text_input(f"Earlier page {i}", "", placeholder=ph, key=f"prev_{i}")
+                    if t.strip():
+                        if use_ai and ai:
+                            try:
+                                pp = read_with_ai("", t.strip(), ai[1], ai[2])
+                            except Exception:
+                                pp = classify_keywords("", t.strip())
+                        else:
+                            pp = classify_keywords("", t.strip())
+                        extra.append({"title": t.strip(), "vertical": pp["vertical"]})
+                if extra:
+                    st.markdown(" ".join(
+                        f'<span class="im-chip" style="{"" if e["vertical"] == prof["vertical"] else "background:#EEE;color:#888"}">'
+                        f'{esc(e["title"][:40])}: {esc(e["vertical"])}{" (related)" if e["vertical"] == prof["vertical"] else ""}</span>'
+                        for e in extra), unsafe_allow_html=True)
+            else:
+                prior = st.multiselect("Earlier pages on this site (same-topic pages listed first)",
+                                       sorted([p for p in SITE_PAGES if p != art.get("id")],
+                                              key=lambda p: SITE_PAGES[p]["vertical"] != prof["vertical"]),
+                                       format_func=lambda p: f"{SITE_PAGES[p]['title']}  ({SITE_PAGES[p]['vertical']})")
 
         with right:
             head("RESULT")
-            res, auc = serve(prof, src, topic, prior)
+            res, auc = serve(prof, src, topic, prior, extra)
             st.session_state["last"] = (res, auc, art["url"])
             result_block(res, auc)
             with st.expander("All bids for this impression"):
