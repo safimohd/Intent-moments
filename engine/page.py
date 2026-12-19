@@ -62,12 +62,12 @@ def classify_keywords(text, title=""):
 
 
 def classify_llm(text, client, model, title=""):
-    resp = client.chat.completions.create(
-        model=model,
-        messages=[{"role": "user", "content": LLM_PROMPT + (title + "\n" + text)[:6000]}],
-        temperature=0,
-        max_tokens=200,
-    )
+    msgs = [{"role": "user", "content": LLM_PROMPT + (title + "\n" + text)[:6000]}]
+    try:
+        resp = client.chat.completions.create(model=model, messages=msgs, temperature=0, max_tokens=300)
+    except Exception:
+        # Newer reasoning models reject temperature and max_tokens
+        resp = client.chat.completions.create(model=model, messages=msgs)
     raw = resp.choices[0].message.content
     m = re.search(r"\{.*\}", raw, re.S)
     data = json.loads(m.group(0))
