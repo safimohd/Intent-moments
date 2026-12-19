@@ -7,7 +7,9 @@ import streamlit as st
 
 from engine import ARTICLES, SITE_PAGES
 from engine.ai import available_keys, find_working_model
+from engine import ADS
 from engine.auction import CATEGORY_CPM, run_auction
+from engine.creative import ad_html
 from engine.page import classify_keywords, classify_llm, profile_from_article
 from engine.referral import SOURCES
 from engine.score import WEIGHTS, run
@@ -150,6 +152,59 @@ def result_block(res, auc, compact=False):
             "<span class='im-muted'>Score = " + " + ".join(f"{k} {v:.1f}" for k, v in c.items()) +
             f" = <b>{res['score']}</b></span>", unsafe_allow_html=True)
     ad_card(auc)
+    if auc["winner"]:
+        st.markdown(f'<div style="display:flex;justify-content:center;margin-top:10px">{ad_html(auc["winner"])}</div>',
+                    unsafe_allow_html=True)
+
+
+SITE_NAV = {
+    "moneydaily.in": ("#0B3D2E", ["Markets", "Mutual Funds", "Tax", "Loans", "Insurance"]),
+    "autowheels.in": ("#7A1F1F", ["New Cars", "Compare", "EV", "Reviews", "Car Loans"]),
+    "tripnotes.in": ("#0B4F6C", ["Destinations", "Itineraries", "Deals", "Stays", "Fun"]),
+}
+
+
+def publisher_page(art, src_header, ad=None, waiting=False):
+    color, nav = SITE_NAV.get(art["site"], ("#333", ["Home"]))
+    paras = [p.strip() + "." for p in art["body"].split(". ") if p.strip()]
+    body = "".join(f'<p style="margin:0 0 12px 0">{esc(p.rstrip("."))}.</p>' for p in paras)
+    if ad:
+        slot = ad_html(ad)
+    elif waiting:
+        slot = ('<div style="width:300px;height:250px;border:2px dashed #C9BEEB;border-radius:6px;display:flex;align-items:center;'
+                'justify-content:center;color:#8A7DB8;font-size:13px;text-align:center;padding:20px">Ad slot 300 x 250<br>'
+                'waiting for the ad server</div>')
+    else:
+        slot = ""
+    ref = esc(src_header)
+    return f"""
+<div style="border:1px solid #DDD;border-radius:10px;overflow:hidden;background:white;font-family:Georgia,serif">
+  <div style="background:#F1F1F4;padding:8px 12px;display:flex;align-items:center;gap:10px;font-family:Inter,Arial,sans-serif">
+    <span style="color:#FF5F57">&#9679;</span><span style="color:#FEBC2E">&#9679;</span><span style="color:#28C840">&#9679;</span>
+    <div style="flex:1;background:white;border-radius:999px;padding:4px 14px;font-size:12px;color:#444">&#128274; {esc(art['url'])}</div>
+    <div style="font-size:11px;color:#7C4DD6;background:#EEE8FB;border-radius:999px;padding:3px 10px">Referrer: {ref}</div>
+  </div>
+  <div style="background:{color};color:white;padding:10px 20px;display:flex;align-items:center;gap:24px;font-family:Inter,Arial,sans-serif">
+    <b style="font-size:18px;letter-spacing:.3px">{esc(art['site'])}</b>
+    <span style="font-size:13px;opacity:.85">{' &nbsp; '.join(esc(n) for n in nav)}</span>
+  </div>
+  <div style="display:flex;gap:28px;padding:20px 24px 24px 24px">
+    <div style="flex:1;min-width:0">
+      <div style="font-family:Inter,Arial,sans-serif;font-size:12px;color:#888">Home &rsaquo; {esc(art['vertical'])}</div>
+      <div style="font-size:26px;font-weight:700;line-height:1.25;margin:6px 0 6px 0;color:#111">{esc(art['title'])}</div>
+      <div style="font-family:Inter,Arial,sans-serif;font-size:12px;color:#888;margin-bottom:14px">By the {esc(art['site'])} desk &middot; 6 min read</div>
+      <div style="font-size:16px;line-height:1.6;color:#222">{body}</div>
+      <div style="height:40px;background:linear-gradient(#fff0,#fff);margin-top:-30px;position:relative"></div>
+      <div style="height:10px;background:#EEE;border-radius:4px;width:92%;margin:6px 0"></div>
+      <div style="height:10px;background:#EEE;border-radius:4px;width:85%;margin:6px 0"></div>
+      <div style="height:10px;background:#EEE;border-radius:4px;width:60%;margin:6px 0"></div>
+    </div>
+    <div style="width:300px;flex:none">
+      <div style="font-family:Inter,Arial,sans-serif;font-size:10px;color:#999;letter-spacing:1px;margin-bottom:4px">ADVERTISEMENT</div>
+      {slot}
+    </div>
+  </div>
+</div>"""
 
 
 def serve(profile, source, topic, prior):
@@ -183,7 +238,7 @@ def secrets():
 with st.sidebar:
     st.markdown("### Intent Moments")
     st.caption("Contextual targeting that scores why a reader is here, without cookies or personal data.")
-    st.markdown("**How to use**\n1. Start with *Meera vs Arjun*\n2. Build your own reader\n3. See what Rahul and Priya get\n4. Look under the hood")
+    st.markdown("**How to use**\n1. *Watch it live*: load a page as Meera, Kabir or Arjun\n2. Compare side by side, or build your own reader\n3. See what Rahul and Priya get\n4. Look under the hood")
     st.divider()
     st.markdown("**AI page reader**")
     keys = available_keys(secrets())
@@ -227,7 +282,7 @@ for i, (col, (h, b)) in enumerate(zip(cols, STEPS), start=1):
     col.markdown(f'<div class="im-step"><span class="n">{i}</span><span class="h">{h}</span><div class="b">{b}</div></div>',
                  unsafe_allow_html=True)
 st.write("")
-guide("Start with tab 1 to see two readers on the same page. Then tabs 2 and 3 show who makes money from it, "
+guide("Start with tab 1: pick a reader and press Load the page to watch the ad server pick an ad live. Then tabs 2 and 3 show who makes money from it, "
       "and tab 4 shows it is fast and private.", "START HERE")
 
 tab_demo, tab_adv, tab_pub, tab_hood = st.tabs(
@@ -235,10 +290,67 @@ tab_demo, tab_adv, tab_pub, tab_hood = st.tabs(
 
 # ---------- LIVE DEMO ----------
 with tab_demo:
-    mode = st.radio("Mode", ["Meera vs Arjun: same page, two readers", "Build your own reader"], horizontal=True,
+    mode = st.radio("Mode", ["Watch it live", "Meera vs Arjun: side by side", "Build your own reader"], horizontal=True,
                     label_visibility="collapsed")
 
-    if mode.startswith("Meera"):
+    if mode == "Watch it live":
+        guide("Pick an article and a reader, then press <b>Load the page</b>. You will see the page load the way a reader sees it, "
+              "while the ad server reads the three clues, scores the moment and runs the auction. The ad slot on the right fills "
+              "with the ad that won. Load the same page as a different reader and watch a different ad appear.")
+        c1, c2 = st.columns([1.3, 1], gap="large")
+        art_id = c1.selectbox("Article", list(ARTICLES), format_func=lambda a: f"{ARTICLES[a]['site']}  |  {ARTICLES[a]['title']}")
+        art = ARTICLES[art_id]
+        related = [k for k, v in SITE_PAGES.items() if v["vertical"] == art["vertical"] and k != art_id][:2]
+        READERS = {
+            "Meera: asked ChatGPT, already read 2 related pages": ("Meera", "ChatGPT / Perplexity answer", related),
+            "Kabir: clicked a link in a newsletter, first page": ("Kabir", "Email newsletter", []),
+            "Arjun: tapped an Instagram post, first page": ("Arjun", "Facebook / Instagram post", []),
+        }
+        who = c2.selectbox("Reader", list(READERS))
+        name, src, prior = READERS[who]
+        key = (art_id, who)
+        go_live = st.button(f"▶  Load the page as {name}", type="primary")
+        prof = profile_from_article(art)
+        res, auc = serve(prof, src, "", prior)
+        status_box = st.container()
+        page_ph = st.empty()
+        if go_live:
+            page_ph.markdown(publisher_page(art, SOURCES[src]["header"], None, waiting=True), unsafe_allow_html=True)
+            with status_box, st.status(f"Ad request from {art['site']} for {name}...", expanded=True) as stt:
+                steps = [
+                    ("Reading the page", f"{prof['vertical']}, {prof['subtopic']}, {prof['stage']} stage: page score {prof['page_score']}"),
+                    ("Reading how they arrived", f"Referrer {SOURCES[src]['header']} means {res['referral']['type']}: "
+                     + (f"arrival score {res['referral']['score']}" if res['referral']['present'] else "no referrer, weight moved to other signals")),
+                    ("Reading the journey this visit", f"{len(prior)} earlier page(s), {res['session']['related']} related: journey score {res['session']['score']}"),
+                    ("Scoring the moment", f"Intent Moment Score {res['score']}, {res['stage']}, {res['confidence']} confidence"),
+                    ("Running the auction", f"{len(auc['bids'])} eligible bids, winner "
+                     + (f"{auc['winner']['advertiser']} at Rs {auc['winner']['bid_cpm']} CPM" if auc['winner'] else "none")),
+                ]
+                for h, d in steps:
+                    time.sleep(0.7)
+                    st.markdown(f"✅ **{h}** &nbsp; <span class='im-muted'>{esc(d)}</span>", unsafe_allow_html=True)
+                stt.update(label=f"Ad served. Scoring and auction took {res['total_ms']:.2f} ms of compute", state="complete", expanded=True)
+            st.session_state["live_key"] = key
+        loaded = st.session_state.get("live_key") == key
+        st.session_state["last"] = (res, auc, art["url"])
+        page_ph.markdown(publisher_page(art, SOURCES[src]["header"], auc["winner"] if loaded else None, waiting=not loaded),
+                         unsafe_allow_html=True)
+        if loaded:
+            w = auc["winner"]
+            today = next((a for a in sorted(ADS, key=lambda a: -a["bid_cpm"])
+                          if a["min_score"] == 0 and a["vertical"] in (art["vertical"], "Any")), None)
+            st.write("")
+            k1, k2, k3, k4 = st.columns(4)
+            k1.metric("Intent Moment Score", res["score"], res["stage"], delta_color="off", delta_arrow="off")
+            k2.metric("Ad that won", w["advertiser"] if w else "None")
+            k3.metric("Advertiser paid (CPM)", f"Rs {w['bid_cpm']}" if w else "n/a",
+                      f"{(w['bid_cpm'] / auc['flat_cpm'] - 1) * 100:+.0f}% vs today's Rs {auc['flat_cpm']}" if w else None)
+            k4.metric("Without Intent Moments", today["advertiser"] if today else "n/a",
+                      "every reader gets this ad", delta_color="off", delta_arrow="off")
+            st.markdown('<div class="im-strip">Now load the same page as another reader. Same article, different moment, different ad.</div>',
+                        unsafe_allow_html=True)
+
+    elif mode.startswith("Meera"):
         guide("Meera and Arjun open the <b>same SIP article</b>. A normal ad server would treat them the same. "
               "Look at each reader's score, the three purple bars that explain it "
               "(<b>Page</b> = what they read, <b>Referral</b> = how they arrived, <b>Session</b> = what they read earlier this visit), "

@@ -1,0 +1,47 @@
+"""Display ad creatives (300x250) for the fictional advertisers, rendered as HTML."""
+from html import escape as esc
+
+STYLE = {
+    "fundwise":   ("#047857", "#10B981", "#FFFFFF", "Start SIP"),
+    "loanlite":   ("#1E40AF", "#3B82F6", "#FFFFFF", "Check my offer"),
+    "platinum":   ("#111827", "#4B5563", "#F5C451", "Apply now"),
+    "drivetest":  ("#1F2937", "#475569", "#FB923C", "Book test drive"),
+    "carloan":    ("#0F766E", "#2DD4BF", "#FFFFFF", "Check eligibility"),
+    "autoins":    ("#3730A3", "#6366F1", "#FFFFFF", "Get my quote"),
+    "goahotels":  ("#0E7490", "#22D3EE", "#FFFFFF", "See stays"),
+    "travelcard": ("#172554", "#1D4ED8", "#FACC15", "Apply now"),
+    "luggage":    ("#BE123C", "#FB7185", "#FFFFFF", "Shop the sale"),
+    "trustbank":  ("#134E4A", "#0D9488", "#FFFFFF", "Open account"),
+    "streamflix": ("#18181B", "#B91C1C", "#FFFFFF", "Watch free"),
+}
+
+
+def initials(name):
+    caps = [ch for ch in name if ch.isupper()]
+    if len(caps) >= 2:
+        return "".join(caps[:2])
+    parts = [p for p in name.replace("-", " ").split() if p]
+    return (parts[0][0] + (parts[1][0] if len(parts) > 1 else parts[0][1])).upper()
+
+
+def ad_html(ad, width=300, height=250):
+    c1, c2, accent, cta = STYLE.get(ad["id"], ("#4C1D95", "#7C3AED", "#FFFFFF", "Learn more"))
+    return f"""
+<div style="width:{width}px;height:{height}px;border-radius:6px;overflow:hidden;position:relative;
+            background:linear-gradient(135deg,{c1} 0%,{c2} 100%);color:white;font-family:Inter,Segoe UI,Arial,sans-serif;
+            box-shadow:0 1px 3px rgba(0,0,0,.15);">
+  <div style="position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.10)"></div>
+  <div style="position:absolute;right:30px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07)"></div>
+  <div style="position:absolute;right:6px;top:4px;font-size:9px;opacity:.85;background:rgba(0,0,0,.25);padding:1px 5px;border-radius:3px">Ad &#9432;</div>
+  <div style="padding:16px 18px;position:relative">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:30px;height:30px;border-radius:8px;background:white;color:{c1};font-weight:900;font-size:13px;
+                  display:flex;align-items:center;justify-content:center">{esc(initials(ad['advertiser']))}</div>
+      <div style="font-weight:800;font-size:15px;letter-spacing:.2px">{esc(ad['advertiser'])}</div>
+    </div>
+    <div style="font-weight:900;font-size:23px;line-height:1.15;margin-top:22px;color:{accent if accent != '#FFFFFF' else 'white'}">{esc(ad['headline'])}</div>
+    <div style="font-size:13px;opacity:.92;margin-top:8px">{esc(ad['line'])}</div>
+    <div style="position:absolute;left:18px;top:{height - 52}px;background:{accent};color:{c1};font-weight:800;font-size:13px;
+                padding:8px 16px;border-radius:999px">{esc(cta)} &rsaquo;</div>
+  </div>
+</div>"""
