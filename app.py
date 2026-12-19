@@ -42,6 +42,14 @@ h1, h2, h3 {{color: {CHARCOAL};}}
 .im-stage {{font-weight: 800; font-size: 1.2rem;}}
 .im-big {{font-size: 2rem; font-weight: 800;}}
 .im-muted {{color: {GRAY};}}
+.im-guide {{border-left: 4px solid {PINK}; background: #FFF6FA; border-radius: 8px; padding: 10px 14px; margin: 4px 0 14px 0;
+             font-size: .95rem; color: {CHARCOAL};}}
+.im-guide .g {{font-size: .7rem; letter-spacing: 1.2px; color: {PINK}; font-weight: 800; display:block; margin-bottom: 2px;}}
+.im-step {{background: {LAV}; border-radius: 14px; padding: 12px 14px; height: 100%; min-height: 150px;}}
+.im-step .n {{background: {PURPLE}; color: white; border-radius: 999px; width: 26px; height: 26px; display: inline-flex;
+              align-items: center; justify-content: center; font-weight: 800; font-size: .85rem; margin-right: 6px;}}
+.im-step .h {{font-weight: 800; color: {CHARCOAL};}}
+.im-step .b {{font-size: .88rem; color: {CHARCOAL}; margin-top: 6px;}}
 .im-strip {{margin-top: 14px; background: {PURPLE}; color: white; border-radius: 10px; padding: 10px 16px; font-weight: 700; text-align: center;}}
 </style>
 """,
@@ -50,6 +58,10 @@ h1, h2, h3 {{color: {CHARCOAL};}}
 
 
 # ---------- helpers ----------
+def guide(text, label="HOW TO READ THIS"):
+    st.markdown(f'<div class="im-guide"><span class="g">{label}</span>{text}</div>', unsafe_allow_html=True)
+
+
 def head(label):
     st.markdown(f'<div class="im-head">{esc(label)}</div>', unsafe_allow_html=True)
 
@@ -204,8 +216,22 @@ st.markdown('<div class="im-note">One page load, three privacy-safe signals, one
             unsafe_allow_html=True)
 st.write("")
 
+STEPS = [
+    ("The problem", "Today the ad server sees only the page label, like <b>Finance</b>. Every reader on that page looks the same and gets the same price."),
+    ("The idea", "On every page load, read three privacy-safe clues: <b>what</b> they are reading, <b>how</b> they arrived, and <b>what they read before</b> on this site."),
+    ("The score", "The clues become one <b>Intent Moment Score</b> from 0 to 100: <b>Browsing</b> (0 to 40), <b>Researching</b> (41 to 70), <b>Ready to act</b> (71 to 100)."),
+    ("The payoff", "Advertisers bid more for ready readers and pay less per click. Publishers earn more per view. No cookies, no personal data."),
+]
+cols = st.columns(4, gap="small")
+for i, (col, (h, b)) in enumerate(zip(cols, STEPS), start=1):
+    col.markdown(f'<div class="im-step"><span class="n">{i}</span><span class="h">{h}</span><div class="b">{b}</div></div>',
+                 unsafe_allow_html=True)
+st.write("")
+guide("Start with tab 1 to see two readers on the same page. Then tabs 2 and 3 show who makes money from it, "
+      "and tab 4 shows it is fast and private.", "START HERE")
+
 tab_demo, tab_adv, tab_pub, tab_hood = st.tabs(
-    ["🎯 Live demo", "📣 Advertiser view (Rahul)", "📰 Publisher view (Priya)", "⚙️ Under the hood"])
+    ["1. Live demo", "2. Advertiser view (Rahul)", "3. Publisher view (Priya)", "4. Under the hood"])
 
 # ---------- LIVE DEMO ----------
 with tab_demo:
@@ -213,6 +239,10 @@ with tab_demo:
                     label_visibility="collapsed")
 
     if mode.startswith("Meera"):
+        guide("Meera and Arjun open the <b>same SIP article</b>. A normal ad server would treat them the same. "
+              "Look at each reader's score, the three purple bars that explain it "
+              "(<b>Page</b> = what they read, <b>Referral</b> = how they arrived, <b>Session</b> = what they read earlier this visit), "
+              "and the pink box: which ad they get and what the advertiser pays.")
         art = ARTICLES["fin_sip"]
         prof = profile_from_article(art)
         head("SAME PAGE")
@@ -238,6 +268,9 @@ with tab_demo:
                     unsafe_allow_html=True)
 
     else:
+        guide("You are the ad server now. Change any of the three clues on the left and watch the score, "
+              "the stage and the winning ad change on the right. <b>Try this:</b> switch the referrer to Facebook, "
+              "then add two earlier Finance pages and see the score climb back.", "PLAY WITH IT")
         left, right = st.columns([1, 1.15], gap="large")
         with left:
             head("1. THE PAGE")
@@ -297,6 +330,9 @@ with tab_demo:
 # ---------- ADVERTISER ----------
 with tab_adv:
     df = traffic()
+    guide("Rahul buys ads for a mutual fund app. Today he pays for every Finance page view, even readers who are just browsing. "
+          "With Intent Moments he sets a <b>minimum score</b> and only pays for readers above it. "
+          "<b>Drag the slider:</b> a higher bar means fewer impressions, but a much higher click rate, so each click costs him less.")
     head("RAHUL SETS UP AN INTENT DEAL")
     c1, c2, c3 = st.columns(3)
     vert = c1.selectbox("Vertical", ["Finance", "Auto", "Travel"])
@@ -335,6 +371,9 @@ with tab_adv:
 # ---------- PUBLISHER ----------
 with tab_pub:
     df = traffic()
+    guide("Priya runs a finance and travel site. <b>RPM</b> is what she earns per 1,000 page views. "
+          "Here the same 8,000 simulated page views are priced two ways: today (one label per page) and with Intent Moments. "
+          "Ready-to-act readers sell at a premium, so her overall earnings go up.")
     head("PRIYA'S DASHBOARD: RPM, SCORED VS ONE-LABEL")
     rpm_s, rpm_f = df.scored_cpm.mean(), df.flat_cpm.mean()
     hi = df[df.stage == "Ready to act"]
@@ -370,6 +409,8 @@ with tab_pub:
 # ---------- UNDER THE HOOD ----------
 with tab_hood:
     last = st.session_state.get("last")
+    guide("For the technical reviewer. This tab proves two things: scoring adds only a few milliseconds to an ad request, "
+          "and the engine never touches personal data. It reflects the last reader you ran in tab 1.")
     head("THE FLOW: ONE PAGE LOAD, TIMED")
     if last:
         res, auc, url = last
