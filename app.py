@@ -446,7 +446,10 @@ with tab_demo:
                                       placeholder="e.g. best SIP plans 2027")
             st.caption(f"Referrer header the browser sends: `{SOURCES[src]['header']}`")
 
-            head("3. WHAT THEY READ BEFORE (THIS VISIT ONLY)")
+            head("3. PAGES THEY OPENED EARLIER IN THIS VISIT")
+            st.caption("Before landing on this article, which other pages of the same website did this reader open in this visit? "
+                       "Example: Meera read the SIP calculator and ELSS vs PPF on moneydaily.in, then opened this SIP article. "
+                       "Two related pages in a row means research mode. Kept only for this visit, cleared when the tab closes.")
             prior = st.multiselect("Earlier pages on this site (same-topic pages listed first)",
                                    sorted([p for p in SITE_PAGES if p != art.get("id")],
                                           key=lambda p: SITE_PAGES[p]["vertical"] != prof["vertical"]),
