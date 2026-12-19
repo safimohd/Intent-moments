@@ -34,11 +34,12 @@ def _short(e):
 
 def _list_ids(key, base):
     """Read the model list straight from the API (Together returns a bare list, OpenAI a data wrapper)."""
-    import httpx
+    import json
+    import urllib.request
     url = (base or "https://api.openai.com/v1").rstrip("/") + "/models"
-    r = httpx.get(url, headers={"Authorization": f"Bearer {key}"}, timeout=20)
-    r.raise_for_status()
-    body = r.json()
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "User-Agent": "intent-moments"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        body = json.loads(r.read().decode())
     items = body.get("data", []) if isinstance(body, dict) else body
     out = []
     for it in items:
