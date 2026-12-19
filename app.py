@@ -282,7 +282,7 @@ for i, (col, (h, b)) in enumerate(zip(cols, STEPS), start=1):
     col.markdown(f'<div class="im-step"><span class="n">{i}</span><span class="h">{h}</span><div class="b">{b}</div></div>',
                  unsafe_allow_html=True)
 st.write("")
-guide("Start with tab 1: pick a reader and press Load the page to watch the ad server pick an ad live. Then tabs 2 and 3 show who makes money from it, "
+guide("Start with tab 1: pick an article, a reader and an ad server, and watch the ad slot fill live. Then tabs 2 and 3 show who makes money from it, "
       "and tab 4 shows it is fast and private.", "START HERE")
 
 tab_demo, tab_adv, tab_pub, tab_hood = st.tabs(
@@ -294,29 +294,39 @@ with tab_demo:
                     label_visibility="collapsed")
 
     if mode == "Watch it live":
-        guide("Pick an article and a reader, then press <b>Load the page</b>. You will see the page load the way a reader sees it, "
-              "while the ad server reads the three clues, scores the moment and runs the auction. The ad slot on the right fills "
-              "with the ad that won. Load the same page as a different reader and watch a different ad appear.")
-        c1, c2 = st.columns([1.3, 1], gap="large")
-        art_id = c1.selectbox("Article", list(ARTICLES), format_func=lambda a: f"{ARTICLES[a]['site']}  |  {ARTICLES[a]['title']}")
+        guide("Choose an article, a reader and an ad server. The page loads the way the reader sees it while the ad server works, "
+              "and the ad slot fills with the ad that won. Switch between <b>Today's ad server</b> and <b>Intent Moments</b> "
+              "for the same reader to see the difference, or keep the ad server fixed and change the reader.")
+        c1, c2, c3 = st.columns([1.35, 1.1, 0.9], gap="medium")
+        art_id = c1.selectbox("1. Article", list(ARTICLES), format_func=lambda a: f"{ARTICLES[a]['site']}  |  {ARTICLES[a]['title']}")
         art = ARTICLES[art_id]
         related = [k for k, v in SITE_PAGES.items() if v["vertical"] == art["vertical"] and k != art_id][:2]
         READERS = {
-            "Meera: asked ChatGPT, already read 2 related pages": ("Meera", "ChatGPT / Perplexity answer", related),
-            "Kabir: clicked a link in a newsletter, first page": ("Kabir", "Email newsletter", []),
+            "Meera: asked ChatGPT, read 2 related pages": ("Meera", "ChatGPT / Perplexity answer", related),
+            "Kabir: clicked a newsletter link, first page": ("Kabir", "Email newsletter", []),
             "Arjun: tapped an Instagram post, first page": ("Arjun", "Facebook / Instagram post", []),
         }
-        who = c2.selectbox("Reader", list(READERS))
+        who = c2.selectbox("2. Reader", list(READERS))
+        server = c3.radio("3. Ad server", ["Intent Moments", "Today (page label only)"])
+        ours = server == "Intent Moments"
         name, src, prior = READERS[who]
-        key = (art_id, who)
-        go_live = st.button(f"▶  Load the page as {name}", type="primary")
+        key = (art_id, who, server)
+
         prof = profile_from_article(art)
         res, auc = serve(prof, src, "", prior)
+        st.session_state["last"] = (res, auc, art["url"])
+        today_ad = next((a for a in sorted(ADS, key=lambda a: -a["bid_cpm"])
+                         if a["min_score"] == 0 and a["vertical"] in (art["vertical"], "Any")), None)
+        flat = auc["flat_cpm"]
+        ad = auc["winner"] if ours else today_ad
+
+        replay = st.button("↻  Replay the page load")
         status_box = st.container()
         page_ph = st.empty()
-        if go_live:
+        animate = replay or st.session_state.get("live_key") != key
+        if animate:
             page_ph.markdown(publisher_page(art, SOURCES[src]["header"], None, waiting=True), unsafe_allow_html=True)
-            with status_box, st.status(f"Ad request from {art['site']} for {name}...", expanded=True) as stt:
+            if ours:
                 steps = [
                     ("Reading the page", f"{prof['vertical']}, {prof['subtopic']}, {prof['stage']} stage: page score {prof['page_score']}"),
                     ("Reading how they arrived", f"Referrer {SOURCES[src]['header']} means {res['referral']['type']}: "
@@ -326,29 +336,40 @@ with tab_demo:
                     ("Running the auction", f"{len(auc['bids'])} eligible bids, winner "
                      + (f"{auc['winner']['advertiser']} at Rs {auc['winner']['bid_cpm']} CPM" if auc['winner'] else "none")),
                 ]
+                done = f"Ad served by Intent Moments. Scoring and auction took {res['total_ms']:.2f} ms of compute"
+            else:
+                steps = [
+                    ("Reading the page label", f"Category: {art['vertical']}. Nothing else is known about this reader."),
+                    ("Running the auction", f"Every {art['vertical']} impression is sold the same way, at about Rs {flat} CPM"),
+                ]
+                done = f"Ad served by today's ad server: same ad for every reader of this page"
+            with status_box, st.status(f"Ad request from {art['site']} for {name}...", expanded=True) as stt:
                 for h, d in steps:
-                    time.sleep(0.7)
+                    time.sleep(0.6)
                     st.markdown(f"✅ **{h}** &nbsp; <span class='im-muted'>{esc(d)}</span>", unsafe_allow_html=True)
-                stt.update(label=f"Ad served. Scoring and auction took {res['total_ms']:.2f} ms of compute", state="complete", expanded=True)
+                stt.update(label=done, state="complete", expanded=False)
             st.session_state["live_key"] = key
-        loaded = st.session_state.get("live_key") == key
-        st.session_state["last"] = (res, auc, art["url"])
-        page_ph.markdown(publisher_page(art, SOURCES[src]["header"], auc["winner"] if loaded else None, waiting=not loaded),
-                         unsafe_allow_html=True)
-        if loaded:
-            w = auc["winner"]
-            today = next((a for a in sorted(ADS, key=lambda a: -a["bid_cpm"])
-                          if a["min_score"] == 0 and a["vertical"] in (art["vertical"], "Any")), None)
-            st.write("")
-            k1, k2, k3, k4 = st.columns(4)
+
+        page_ph.markdown(publisher_page(art, SOURCES[src]["header"], ad), unsafe_allow_html=True)
+        st.write("")
+        k1, k2, k3, k4 = st.columns(4)
+        if ours:
             k1.metric("Intent Moment Score", res["score"], res["stage"], delta_color="off", delta_arrow="off")
-            k2.metric("Ad that won", w["advertiser"] if w else "None")
-            k3.metric("Advertiser paid (CPM)", f"Rs {w['bid_cpm']}" if w else "n/a",
-                      f"{(w['bid_cpm'] / auc['flat_cpm'] - 1) * 100:+.0f}% vs today's Rs {auc['flat_cpm']}" if w else None)
-            k4.metric("Without Intent Moments", today["advertiser"] if today else "n/a",
-                      "every reader gets this ad", delta_color="off", delta_arrow="off")
-            st.markdown('<div class="im-strip">Now load the same page as another reader. Same article, different moment, different ad.</div>',
-                        unsafe_allow_html=True)
+            k2.metric("Ad that won", ad["advertiser"] if ad else "None")
+            k3.metric("Advertiser paid (CPM)", f"Rs {ad['bid_cpm']}" if ad else "n/a",
+                      f"{(ad['bid_cpm'] / flat - 1) * 100:+.0f}% vs today's Rs {flat}" if ad else None)
+            k4.metric("Today this reader would see", today_ad["advertiser"] if today_ad else "n/a",
+                      "switch the ad server to compare", delta_color="off", delta_arrow="off")
+            msg = "Now switch the ad server to Today, or pick another reader. Same article, different moment, different ad."
+        else:
+            k1.metric("Intent Moment Score", "not used", "reader is invisible", delta_color="off", delta_arrow="off")
+            k2.metric("Ad shown", ad["advertiser"] if ad else "None")
+            k3.metric("Advertiser paid (CPM)", f"Rs {flat}", "one price for every reader", delta_color="off", delta_arrow="off")
+            k4.metric("With Intent Moments", auc["winner"]["advertiser"] if auc["winner"] else "n/a",
+                      f"{res['stage']} reader, Rs {auc['winner']['bid_cpm']} CPM" if auc["winner"] else None,
+                      delta_color="off", delta_arrow="off")
+            msg = "Today Meera, Kabir and Arjun all see this same ad. Switch the ad server to Intent Moments to see what changes."
+        st.markdown(f'<div class="im-strip">{msg}</div>', unsafe_allow_html=True)
 
     elif mode.startswith("Meera"):
         guide("Meera and Arjun open the <b>same SIP article</b>. A normal ad server would treat them the same. "
