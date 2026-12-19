@@ -32,18 +32,40 @@ def _short(e):
     return f"{type(e).__name__}: {msg[:160]}"
 
 
-def _ranked(client, fallback):
+def _list_ids(key, base):
+    """Read the model list straight from the API (Together returns a bare list, OpenAI a data wrapper)."""
+    import httpx
+    url = (base or "https://api.openai.com/v1").rstrip("/") + "/models"
+    r = httpx.get(url, headers={"Authorization": f"Bearer {key}"}, timeout=20)
+    r.raise_for_status()
+    body = r.json()
+    items = body.get("data", []) if isinstance(body, dict) else body
+    out = []
+    for it in items:
+        if isinstance(it, dict) and it.get("id"):
+            if it.get("type") not in (None, "chat", "language"):
+                continue
+            out.append(it["id"])
+    return out
+
+
+def _ranked(key, base, fallback):
     """Ask the key which models it can use, then rank chat models by preference."""
     try:
-        ids = [m.id for m in client.models.list()]
+        ids = _list_ids(key, base)
     except Exception as e:
         return fallback, f"could not list models ({_short(e)})"
     chat = [i for i in ids if not any(k in i.lower() for k in SKIP)]
     ranked = []
     for pref in PREFER:
         ranked += [i for i in chat if pref in i.lower() and i not in ranked]
-    ranked += [i for i in fallback if i in ids and i not in ranked]
-    return ranked[:5], f"{len(ids)} models on this key, trying {', '.join(ranked[:5]) or 'none'}"
+    ranked += [i for i in chat if i not in ranked]
+    ranked = ranked[:5]
+    if ranked:
+        note = f"{len(ids)} models on this key, trying {', '.join(ranked)}"
+    else:
+        note = f"{len(ids)} models on this key, none are chat models: {', '.join(ids[:8])}"
+    return ranked, note
 
 
 def find_working_model(secrets):
@@ -64,7 +86,7 @@ def find_working_model(secrets):
         if base:
             kw["base_url"] = base
         client = OpenAI(**kw)
-        to_try, note = _ranked(client, models)
+        to_try, note = _ranked(key, base, models)
         log.append(f"{prov}: {note}")
         for m in to_try:
             try:
