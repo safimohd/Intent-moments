@@ -1,0 +1,403 @@
+import html
+import time
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+from engine import ARTICLES, SITE_PAGES
+from engine.ai import available_keys, find_working_model
+from engine.auction import CATEGORY_CPM, run_auction
+from engine.page import classify_keywords, classify_llm, profile_from_article
+from engine.referral import SOURCES
+from engine.score import WEIGHTS, run
+from simulate import CTR_BY_STAGE, simulate
+
+st.set_page_config(page_title="Intent Moments | Prototype", page_icon="🎯", layout="wide")
+
+PURPLE, PINK, LAV, CHARCOAL, GRAY = "#7C4DD6", "#E21B6F", "#F3EFFC", "#1E1E2A", "#6B6B78"
+STAGE_COL = {"Browsing": "#B79BF0", "Researching": "#7C4DD6", "Ready to act": "#E21B6F"}
+esc = html.escape
+
+st.markdown(
+    f"""
+<style>
+.block-container {{padding-top: 1.6rem; padding-bottom: 2rem;}}
+h1, h2, h3 {{color: {CHARCOAL};}}
+.im-title {{font-size: 2.3rem; font-weight: 800; margin-bottom: 0;}}
+.im-tag {{color: {PURPLE}; font-size: 1.15rem; font-weight: 700; margin-top: -4px;}}
+.im-note {{color: {GRAY}; font-size: 0.85rem;}}
+.im-head {{background: {PINK}; color: white; font-weight: 700; border-radius: 999px; padding: 6px 18px;
+           display: inline-block; margin: 6px 0 10px 0; letter-spacing: .3px;}}
+.im-card {{background: {LAV}; border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; min-height: 140px;}}
+.im-article {{border: 1px solid #E4DCF6; border-radius: 12px; padding: 14px 18px; background: white;}}
+.im-article .site {{color: {GRAY}; font-size: .8rem;}}
+.im-article .t {{font-weight: 750; font-size: 1.1rem; margin: 2px 0 6px 0;}}
+.im-ad {{border: 2px solid {PINK}; border-radius: 12px; padding: 12px 16px; background: #FFF6FA;}}
+.im-ad .lbl {{font-size: .7rem; color: {GRAY}; letter-spacing: 1px;}}
+.im-ad .adv {{font-weight: 800; color: {PINK};}}
+.im-ad .hl {{font-weight: 750; font-size: 1.05rem;}}
+.im-chip {{display: inline-block; background: #E6DFFA; color: {PURPLE}; border-radius: 999px; padding: 2px 10px;
+           font-size: .8rem; font-weight: 600; margin: 2px 4px 2px 0;}}
+.im-stage {{font-weight: 800; font-size: 1.2rem;}}
+.im-big {{font-size: 2rem; font-weight: 800;}}
+.im-muted {{color: {GRAY};}}
+.im-strip {{margin-top: 14px; background: {PURPLE}; color: white; border-radius: 10px; padding: 10px 16px; font-weight: 700; text-align: center;}}
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+
+# ---------- helpers ----------
+def head(label):
+    st.markdown(f'<div class="im-head">{esc(label)}</div>', unsafe_allow_html=True)
+
+
+def gauge(score, stage, height=210):
+    fig = go.Figure(go.Indicator(
+        mode="gauge+number",
+        value=score,
+        number={"font": {"size": 46, "color": PINK if score >= 71 else PURPLE}},
+        gauge={
+            "axis": {"range": [0, 100], "tickvals": [0, 40, 70, 100], "tickfont": {"size": 11}},
+            "bar": {"color": CHARCOAL, "thickness": 0.18},
+            "steps": [
+                {"range": [0, 40], "color": "#E6DFFA"},
+                {"range": [40, 70], "color": "#B79BF0"},
+                {"range": [70, 100], "color": "#F08DB8"},
+            ],
+        },
+    ))
+    fig.update_layout(height=height, margin=dict(l=35, r=35, t=20, b=10), paper_bgcolor="rgba(0,0,0,0)")
+    return fig
+
+
+def signal_bars(res):
+    rows = [("Page", res["page"]["page_score"], True),
+            ("Referral", res["referral"]["score"] or 0, res["referral"]["present"]),
+            ("Session", res["session"]["score"], True)]
+    fig = go.Figure()
+    for name, val, present in rows:
+        fig.add_bar(y=[name], x=[val], orientation="h", marker_color=PURPLE if present else "#D9D6E0",
+                    text=[f"{val}" if present else "missing"], textposition="outside", showlegend=False)
+    fig.update_layout(height=150, margin=dict(l=10, r=30, t=5, b=5), xaxis=dict(range=[0, 110], visible=False),
+                      yaxis=dict(autorange="reversed"), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                      bargap=0.35)
+    return fig
+
+
+def article_card(title, site, body, profile=None):
+    chips = ""
+    if profile:
+        chips = (f'<span class="im-chip">{esc(profile["vertical"])}</span>'
+                 f'<span class="im-chip">{esc(profile["subtopic"])}</span>'
+                 f'<span class="im-chip">{esc(profile["stage"])} stage</span>')
+    st.markdown(
+        f'<div class="im-article"><div class="site">{esc(site)}</div><div class="t">{esc(title)}</div>'
+        f'<div class="im-muted" style="font-size:.9rem">{esc(body[:260])}{"..." if len(body) > 260 else ""}</div>'
+        f'<div style="margin-top:8px">{chips}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def ad_card(auc):
+    w = auc["winner"]
+    if not w:
+        st.markdown('<div class="im-ad"><div class="lbl">NO AD</div>No eligible bid cleared the floor.</div>',
+                    unsafe_allow_html=True)
+        return
+    lift = (auc["price_cpm"] / auc["flat_cpm"] - 1) * 100
+    st.markdown(
+        f'<div class="im-ad"><div class="lbl">AD SERVED &middot; {esc(w["deal"]).upper()}</div>'
+        f'<div class="adv">{esc(w["advertiser"])}</div><div class="hl">{esc(w["headline"])}</div>'
+        f'<div class="im-muted">{esc(w["line"])}</div>'
+        f'<div style="margin-top:8px"><b>CPM paid: Rs {w["bid_cpm"]}</b> '
+        f'<span class="im-muted">vs Rs {auc["flat_cpm"]} for a one-label "{esc(w["vertical"] if w["vertical"] != "Any" else "run-of-site")}" impression today '
+        f'({lift:+.0f}%)</span></div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def result_block(res, auc, compact=False):
+    st.plotly_chart(gauge(res["score"], res["stage"], 190 if compact else 220), width="stretch",
+                    config={"displayModeBar": False}, key=f"g{id(res)}")
+    conf_col = {"High": PURPLE, "Medium": "#A78BEC", "Low": GRAY}[res["confidence"]]
+    st.markdown(
+        f'<div style="text-align:center;margin-top:-14px"><span class="im-stage" style="color:{STAGE_COL[res["stage"]]}">'
+        f'{res["stage"]}</span> &nbsp;|&nbsp; Confidence: <b style="color:{conf_col}">{res["confidence"]}</b> '
+        f'<span class="im-muted">({res["signals"]} of 3 signals)</span></div>',
+        unsafe_allow_html=True,
+    )
+    st.plotly_chart(signal_bars(res), width="stretch", config={"displayModeBar": False}, key=f"b{id(res)}")
+    with st.expander("Why this score", expanded=not compact):
+        for r in res["reasons"]:
+            st.markdown(f"- {esc(r)}")
+        c = res["contrib"]
+        st.markdown(
+            "<span class='im-muted'>Score = " + " + ".join(f"{k} {v:.1f}" for k, v in c.items()) +
+            f" = <b>{res['score']}</b></span>", unsafe_allow_html=True)
+    ad_card(auc)
+
+
+def serve(profile, source, topic, prior):
+    t0 = time.perf_counter()
+    res = run(profile, source, topic, prior)
+    auc = run_auction(profile["vertical"], res["score"], res["confidence"])
+    res["timings"]["Auction"] = auc["ms"]
+    res["total_ms"] = (time.perf_counter() - t0) * 1000
+    return res, auc
+
+
+@st.cache_data(show_spinner=False)
+def traffic():
+    return simulate()
+
+
+def secrets():
+    try:
+        return st.secrets
+    except Exception:
+        return {}
+
+
+# ---------- sidebar ----------
+with st.sidebar:
+    st.markdown("### Intent Moments")
+    st.caption("Contextual targeting that scores why a reader is here, without cookies or personal data.")
+    st.markdown("**How to use**\n1. Start with *Meera vs Arjun*\n2. Build your own reader\n3. See what Rahul and Priya get\n4. Look under the hood")
+    st.divider()
+    st.markdown("**AI page reader**")
+    keys = available_keys(secrets())
+    if not keys:
+        st.caption("No API key set. Pasted articles are read by the built-in keyword reader. The demo works fully without AI.")
+    else:
+        st.caption(f"Keys found: {', '.join(keys)}")
+        if st.button("Check which AI model works"):
+            with st.spinner("Testing models..."):
+                found, log = find_working_model(secrets())
+            st.session_state["ai"] = found
+            st.session_state["ai_log"] = log
+        if "ai_log" in st.session_state:
+            for line in st.session_state["ai_log"]:
+                st.caption(line)
+        if st.session_state.get("ai"):
+            st.success(f"Using {st.session_state['ai'][1]}")
+    st.divider()
+    st.caption("Prototype for the Media.net APM case. Articles, ads, CPMs and traffic are simulated. "
+               "The scoring, referral parsing, session logic and auction rules are real code.")
+
+# ---------- header ----------
+st.markdown('<div class="im-title">Intent Moments</div>', unsafe_allow_html=True)
+st.markdown('<div class="im-tag">Read the moment, not just the page.</div>', unsafe_allow_html=True)
+st.markdown('<div class="im-note">One page load, three privacy-safe signals, one 0 to 100 score that advertisers can bid on.</div>',
+            unsafe_allow_html=True)
+st.write("")
+
+tab_demo, tab_adv, tab_pub, tab_hood = st.tabs(
+    ["🎯 Live demo", "📣 Advertiser view (Rahul)", "📰 Publisher view (Priya)", "⚙️ Under the hood"])
+
+# ---------- LIVE DEMO ----------
+with tab_demo:
+    mode = st.radio("Mode", ["Meera vs Arjun: same page, two readers", "Build your own reader"], horizontal=True,
+                    label_visibility="collapsed")
+
+    if mode.startswith("Meera"):
+        art = ARTICLES["fin_sip"]
+        prof = profile_from_article(art)
+        head("SAME PAGE")
+        article_card(art["title"], art["site"], art["body"], prof)
+        st.write("")
+        readers = [
+            ("Meera, 26", "First-time investor", "ChatGPT / Perplexity answer", ["fin_sipcalc", "fin_elss"]),
+            ("Arjun, 28", "Scrolling in his lunch break", "Facebook / Instagram post", []),
+        ]
+        cols = st.columns(2, gap="large")
+        for col, (name, who, src, prior) in zip(cols, readers):
+            with col:
+                head(name.upper())
+                st.markdown(
+                    f'<div class="im-card"><b>{esc(who)}</b><br>'
+                    f'Arrived from: <b>{esc(src)}</b><br>'
+                    f'Earlier this visit: <b>{esc(", ".join(SITE_PAGES[p]["title"] for p in prior) or "nothing, first page")}</b></div>',
+                    unsafe_allow_html=True)
+                res, auc = serve(prof, src, "", prior)
+                st.session_state["last"] = (res, auc, art["url"])
+                result_block(res, auc, compact=True)
+        st.markdown('<div class="im-strip">Meera and Arjun read the same article. Intent Moments is what lets the ad server tell them apart.</div>',
+                    unsafe_allow_html=True)
+
+    else:
+        left, right = st.columns([1, 1.15], gap="large")
+        with left:
+            head("1. THE PAGE")
+            options = {a["title"]: a["id"] for a in ARTICLES.values()}
+            options["Paste your own article..."] = "custom"
+            choice = st.selectbox("Publisher article", list(options))
+            if options[choice] == "custom":
+                c_title = st.text_input("Article title", "Best 5G phones under Rs 30,000: our top picks compared")
+                c_body = st.text_area("Article text", height=140,
+                                      value="We tested twelve phones for a month. Here are the best picks by camera, battery and price, with a verdict for each budget.")
+                ai = st.session_state.get("ai")
+                use_ai = st.toggle("Read with AI", value=bool(ai), disabled=not ai,
+                                   help="Set an API key in Streamlit secrets and click 'Check which AI model works' in the sidebar.")
+                page_vertical_words = []
+                if use_ai and ai:
+                    try:
+                        with st.spinner("AI is reading the page..."):
+                            prof = classify_llm(c_body, ai[2], ai[1], c_title)
+                    except Exception as e:
+                        st.warning(f"AI reader failed ({type(e).__name__}), using the keyword reader instead.")
+                        prof = classify_keywords(c_body, c_title)
+                else:
+                    prof = classify_keywords(c_body, c_title)
+                art = {"title": c_title, "site": "your-site.com", "body": c_body, "url": "https://your-site.com/article", "id": "custom"}
+            else:
+                art = ARTICLES[options[choice]]
+                prof = profile_from_article(art)
+            article_card(art["title"], art["site"], art["body"], prof)
+            st.caption(f"Read by: {prof['method']}" + (f". {prof['reason']}" if prof.get("reason") else ""))
+
+            head("2. HOW THEY ARRIVED")
+            src = st.selectbox("Referrer", list(SOURCES), index=0)
+            topic = ""
+            if SOURCES[src]["type"] in ("Search", "AI assistant"):
+                topic = st.text_input("Search topic, only if the referrer carries it (often hidden)", "",
+                                      placeholder="e.g. best SIP plans 2027")
+            st.caption(f"Referrer header the browser sends: `{SOURCES[src]['header']}`")
+
+            head("3. WHAT THEY READ BEFORE (THIS VISIT ONLY)")
+            prior = st.multiselect("Earlier pages on this site", [p for p in SITE_PAGES if p != art.get("id")],
+                                   format_func=lambda p: f"{SITE_PAGES[p]['title']}  ({SITE_PAGES[p]['vertical']})")
+
+        with right:
+            head("RESULT")
+            res, auc = serve(prof, src, topic, prior)
+            st.session_state["last"] = (res, auc, art["url"])
+            result_block(res, auc)
+            with st.expander("All bids for this impression"):
+                if auc["bids"]:
+                    st.dataframe(pd.DataFrame([{"Advertiser": b["advertiser"], "Deal": b["deal"], "Bid CPM (Rs)": b["bid_cpm"]}
+                                               for b in auc["bids"]]), hide_index=True, width="stretch")
+                else:
+                    st.write("No eligible bids.")
+                if auc["floor"]:
+                    st.caption(f"Publisher floor for scores of 80+: Rs {auc['floor']}")
+
+# ---------- ADVERTISER ----------
+with tab_adv:
+    df = traffic()
+    head("RAHUL SETS UP AN INTENT DEAL")
+    c1, c2, c3 = st.columns(3)
+    vert = c1.selectbox("Vertical", ["Finance", "Auto", "Travel"])
+    min_score = c2.slider("Minimum Intent Moment Score", 0, 100, 71, step=1)
+    cpm = c3.number_input("Bid CPM (Rs)", 40, 400, {"Finance": 125, "Auto": 112, "Travel": 100}[vert], step=5)
+
+    v = df[df.vertical == vert]
+    deal = v[(v.score >= min_score) & ((min_score < 71) | (v.confidence != "Low"))]
+    flat = CATEGORY_CPM[vert]
+    reach = len(deal) / max(len(v), 1)
+    ctr_deal = deal.ctr.mean() if len(deal) else 0
+    ctr_all = v.ctr.mean()
+    cpc_deal = cpm / 1000 / ctr_deal if ctr_deal else 0
+    cpc_all = flat / 1000 / ctr_all
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Share of page views you reach", f"{reach:.0%}")
+    m2.metric("Expected CTR", f"{ctr_deal:.2%}", f"{(ctr_deal / ctr_all - 1) * 100:+.0f}% vs all {vert}" if ctr_deal else None)
+    m3.metric("Cost per click", f"Rs {cpc_deal:.1f}" if cpc_deal else "n/a",
+              f"{(cpc_deal / cpc_all - 1) * 100:+.0f}% vs today" if cpc_deal else None, delta_color="inverse")
+    m4.metric(f"Cost per click today (all {vert})", f"Rs {cpc_all:.1f}", f"CPM Rs {flat}, CTR {ctr_all:.2%}", delta_color="off", delta_arrow="off")
+
+    fig = go.Figure()
+    for stage, colr in STAGE_COL.items():
+        s = v[v.stage == stage]
+        fig.add_histogram(x=s.score, xbins=dict(start=0, end=100, size=5), marker_color=colr, name=stage)
+    fig.add_vline(x=min_score, line_color=PINK, line_dash="dash", annotation_text="your deal starts here")
+    fig.update_layout(barmode="stack", height=320, margin=dict(l=10, r=10, t=30, b=10),
+                      title=f"Simulated {vert} page views by Intent Moment Score", legend=dict(orientation="h"),
+                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    st.markdown('<div class="im-strip">Rahul pays a higher CPM, but only for readers who are ready, so each click costs less.</div>',
+                unsafe_allow_html=True)
+    st.caption("Simulated traffic of 8,000 page views. CTR assumptions by stage: Browsing 0.30%, Researching 0.85%, Ready to act 2.10%.")
+
+# ---------- PUBLISHER ----------
+with tab_pub:
+    df = traffic()
+    head("PRIYA'S DASHBOARD: RPM, SCORED VS ONE-LABEL")
+    rpm_s, rpm_f = df.scored_cpm.mean(), df.flat_cpm.mean()
+    hi = df[df.stage == "Ready to act"]
+    p1, p2, p3, p4 = st.columns(4)
+    p1.metric("RPM with Intent Moments (North Star)", f"Rs {rpm_s:.0f}", f"{(rpm_s / rpm_f - 1) * 100:+.1f}% vs one-label")
+    p2.metric("RPM today (one label per page)", f"Rs {rpm_f:.0f}")
+    p3.metric("CPM on Ready-to-act impressions", f"Rs {hi.scored_cpm.mean():.0f}",
+              f"{(hi.scored_cpm.mean() / hi.flat_cpm.mean() - 1) * 100:+.0f}%")
+    p4.metric("Fill rate", f"{(df.winner != 'Unfilled').mean():.0%}")
+
+    by_stage = df.groupby("stage").agg(views=("score", "size"), scored=("scored_cpm", "mean"), flat=("flat_cpm", "mean")).reindex(
+        ["Browsing", "Researching", "Ready to act"])
+    fig = go.Figure()
+    fig.add_bar(x=by_stage.index, y=by_stage.flat, name="Today (one label)", marker_color="#D9D6E0")
+    fig.add_bar(x=by_stage.index, y=by_stage.scored, name="With Intent Moments", marker_color=PURPLE)
+    fig.update_layout(barmode="group", height=300, title="Average CPM by intent stage (Rs)", margin=dict(l=10, r=10, t=40, b=10),
+                      legend=dict(orientation="h"), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    a, b = st.columns([1, 1.1], gap="large")
+    a.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    with b:
+        st.markdown("**RPM per article (Rs)**")
+        per = df.groupby("article").agg(avg_score=("score", "mean"), today=("flat_cpm", "mean"), scored=("scored_cpm", "mean"))
+        per["lift"] = (per.scored / per.today - 1) * 100
+        per = per.sort_values("scored", ascending=False).round(0).reset_index()
+        per["article"] = per["article"].str.split(":").str[0].str.slice(0, 38)
+        per.columns = ["Article", "Avg score", "Today", "Scored", "Lift %"]
+        st.dataframe(per, width="stretch", hide_index=True)
+    st.markdown('<div class="im-strip">Priya\'s deep guides now earn more per view than her listicles. Quality content finally gets a premium.</div>',
+                unsafe_allow_html=True)
+    st.caption("Honest trade-off: browsing impressions sell slightly below today's one-label price, because advertisers now pay for intent. "
+               "High-intent pages more than make up for it.")
+
+# ---------- UNDER THE HOOD ----------
+with tab_hood:
+    last = st.session_state.get("last")
+    head("THE FLOW: ONE PAGE LOAD, TIMED")
+    if last:
+        res, auc, url = last
+        t = {"Read the page": res["timings"]["Read the page"], "Read the arrival": res["timings"]["Read the arrival"],
+             "Read the journey": res["timings"]["Read the journey"], "Score": res["timings"]["Score"], "Auction": auc["ms"]}
+        fig = go.Figure(go.Bar(x=[v * 1000 for v in t.values()], y=list(t), orientation="h", marker_color=PURPLE,
+                               text=[f"{v * 1000:.3f} ms" for v in t.values()], textposition="outside"))
+        fig.update_layout(height=260, margin=dict(l=10, r=80, t=10, b=10), yaxis=dict(autorange="reversed"),
+                          xaxis_title="milliseconds (measured on this server for your last request)",
+                          paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        st.caption(f"Total for the last request: {res['total_ms']:.2f} ms. Budget in production: under 20 ms. "
+                   "Page profiles are built ahead of time, so the request path is only lookups and arithmetic.")
+
+        c1, c2 = st.columns(2, gap="large")
+        with c1:
+            head("WHAT THE ENGINE SEES")
+            st.json({
+                "page_url": url,
+                "referrer_type": res["referral"]["type"],
+                "referrer_domain": res["referral"]["header"],
+                "referrer_topic": res["referral"]["topic"],
+                "pages_this_visit": len(res["session"]["pages"]),
+                "related_pages_this_visit": res["session"]["related"],
+            })
+        with c2:
+            head("WHAT IT NEVER SEES")
+            for x in ["Cookies or user IDs", "Name, email, phone or any personal data", "IP address or device fingerprint",
+                      "Browsing on other websites", "Anything after the tab is closed (session data is cleared)"]:
+                st.markdown(f"🚫 {x}")
+    else:
+        st.info("Run the live demo first, then come back to see your request timed.")
+
+    head("THE RULES")
+    st.markdown(
+        f"- **Score** = {WEIGHTS['page']} × Page + {WEIGHTS['referral']} × Referral + {WEIGHTS['session']} × Session "
+        "(if the referrer is missing, weights are re-balanced over the other two)\n"
+        "- **Stages:** 0 to 40 Browsing, 41 to 70 Researching, 71 to 100 Ready to act\n"
+        "- **Confidence:** 3 signals High, 2 Medium, page only Low. Low confidence never gets Ready-to-act deals\n"
+        "- **Auction:** first-price; advertisers bid on intent deals; for scores of 80+ the publisher floor is the one-label CPM\n"
+        "- **Search referrers** usually hide the query, so the referral score relies on the source type unless a topic is present")

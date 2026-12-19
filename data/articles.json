@@ -1,0 +1,74 @@
+[
+  {
+    "id": "fin_sip",
+    "site": "moneydaily.in",
+    "url": "https://moneydaily.in/investing/best-sip-plans-2027",
+    "title": "Best SIP plans for 2027: 7 funds compared on returns, risk and cost",
+    "vertical": "Finance",
+    "subtopic": "SIP and mutual fund comparison",
+    "stage": "Decision",
+    "depth": "Deep (2,400 words, comparison table)",
+    "page_score": 82,
+    "body": "If you are starting a SIP in 2027, the fund you pick matters more than the day you start. We compared seven popular equity funds on five-year returns, expense ratio, volatility and exit load. Our pick for first-time investors is a flexi-cap fund with a low expense ratio, but a large-cap index fund is the safer choice if you cannot stomach a 20% fall. The table below shows where each fund wins and where it loses, and how much a monthly SIP of Rs 5,000 could grow to in ten years."
+  },
+  {
+    "id": "fin_market",
+    "site": "moneydaily.in",
+    "url": "https://moneydaily.in/markets/sensex-closes-higher-it-rally",
+    "title": "Sensex closes 400 points higher as IT stocks rally",
+    "vertical": "Finance",
+    "subtopic": "Daily market news",
+    "stage": "Awareness",
+    "depth": "Short (450 words, news)",
+    "page_score": 34,
+    "body": "Benchmark indices ended higher on Tuesday, led by gains in IT and banking stocks. The Sensex rose 412 points while the Nifty closed above a key level for the first time this month. Analysts said global cues and strong quarterly numbers from two large IT firms lifted sentiment. Mid-cap stocks lagged the broader market."
+  },
+  {
+    "id": "auto_suv",
+    "site": "autowheels.in",
+    "url": "https://autowheels.in/compare/creta-vs-seltos-vs-grand-vitara",
+    "title": "Creta vs Seltos vs Grand Vitara: which mid-size SUV should you buy?",
+    "vertical": "Auto",
+    "subtopic": "Mid-size SUV comparison",
+    "stage": "Decision",
+    "depth": "Deep (3,100 words, spec sheet, on-road prices)",
+    "page_score": 86,
+    "body": "Three of the best-selling mid-size SUVs go head to head on price, mileage, safety and features. We drove all three for a week. The on-road price gap between the top variants is under Rs 1 lakh, so the decision comes down to what you value: the hybrid's mileage, the Seltos's tech, or the Creta's resale value. Our verdict, with variant-by-variant pricing and EMI estimates, is at the end."
+  },
+  {
+    "id": "auto_ev",
+    "site": "autowheels.in",
+    "url": "https://autowheels.in/ev/are-evs-cheaper-to-run",
+    "title": "Are EVs really cheaper to run? We did the math for Indian cities",
+    "vertical": "Auto",
+    "subtopic": "EV ownership cost",
+    "stage": "Consideration",
+    "depth": "Medium (1,600 words, cost calculator)",
+    "page_score": 62,
+    "body": "An electric car costs more to buy but far less to run. We worked out the cost per kilometre for petrol, CNG and electric cars across five cities, including home charging, public fast charging and battery replacement. If you drive more than 40 km a day, an EV pays back its higher price in about four years."
+  },
+  {
+    "id": "travel_goa",
+    "site": "tripnotes.in",
+    "url": "https://tripnotes.in/goa/5-day-itinerary-budget-2027",
+    "title": "Goa in 5 days: itinerary, hotels and budget for 2027",
+    "vertical": "Travel",
+    "subtopic": "Trip planning and hotels",
+    "stage": "Decision",
+    "depth": "Deep (2,800 words, day-by-day plan, hotel picks)",
+    "page_score": 78,
+    "body": "Five days is enough to see both the busy north and the quiet south of Goa. This plan splits your stay between Anjuna and Palolem, with hotel picks at three budgets, the best time to book flights, and a realistic daily budget. Book beach huts in the south at least six weeks ahead for December and January."
+  },
+  {
+    "id": "travel_meme",
+    "site": "tripnotes.in",
+    "url": "https://tripnotes.in/fun/airport-moments-every-traveller-relates-to",
+    "title": "21 airport moments every Indian traveller will relate to",
+    "vertical": "Travel",
+    "subtopic": "Humour listicle",
+    "stage": "Awareness",
+    "depth": "Light (21 memes)",
+    "page_score": 18,
+    "body": "From the uncle who stands up the moment the plane lands to the family that packs a full meal for a one-hour flight, these airport moments are painfully familiar. Number 14 will make you laugh out loud."
+  }
+]

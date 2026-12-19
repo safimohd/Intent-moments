@@ -1,0 +1,112 @@
+[
+ {
+  "id": "fundwise",
+  "advertiser": "FundWise",
+  "vertical": "Finance",
+  "min_score": 71,
+  "bid_cpm": 125,
+  "headline": "Start a SIP from Rs 500",
+  "line": "Compare 1,500+ funds. Zero commission.",
+  "deal": "Ready to act (71 to 100)"
+ },
+ {
+  "id": "loanlite",
+  "advertiser": "LoanLite",
+  "vertical": "Finance",
+  "min_score": 41,
+  "bid_cpm": 108,
+  "headline": "Personal loan in 10 minutes",
+  "line": "Rates from 10.5%. Fully digital.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "platinum",
+  "advertiser": "Platinum Rewards Card",
+  "vertical": "Finance",
+  "min_score": 41,
+  "bid_cpm": 100,
+  "headline": "5x rewards on dining",
+  "line": "Lifetime free credit card.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "drivetest",
+  "advertiser": "UrbanSUV",
+  "vertical": "Auto",
+  "min_score": 71,
+  "bid_cpm": 112,
+  "headline": "Book a test drive at home",
+  "line": "New 2027 hybrid SUV. Free doorstep test drive.",
+  "deal": "Ready to act (71 to 100)"
+ },
+ {
+  "id": "carloan",
+  "advertiser": "DriveFin",
+  "vertical": "Auto",
+  "min_score": 41,
+  "bid_cpm": 96,
+  "headline": "Car loans from 8.9%",
+  "line": "Instant approval, 100% on-road funding.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "autoins",
+  "advertiser": "SafeRide Insurance",
+  "vertical": "Auto",
+  "min_score": 0,
+  "bid_cpm": 78,
+  "headline": "Car insurance in 2 minutes",
+  "line": "Compare 20 insurers.",
+  "deal": "Open contextual"
+ },
+ {
+  "id": "goahotels",
+  "advertiser": "StayCoast",
+  "vertical": "Travel",
+  "min_score": 71,
+  "bid_cpm": 100,
+  "headline": "Goa beach stays from Rs 2,999",
+  "line": "Free cancellation. Book for December now.",
+  "deal": "Ready to act (71 to 100)"
+ },
+ {
+  "id": "travelcard",
+  "advertiser": "SkyMiles Card",
+  "vertical": "Travel",
+  "min_score": 41,
+  "bid_cpm": 86,
+  "headline": "4x points on flights",
+  "line": "Free lounge access, 8 visits a year.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "luggage",
+  "advertiser": "PackRight",
+  "vertical": "Travel",
+  "min_score": 0,
+  "bid_cpm": 70,
+  "headline": "Cabin bags, 40% off",
+  "line": "Lightweight, 5-year warranty.",
+  "deal": "Open contextual"
+ },
+ {
+  "id": "trustbank",
+  "advertiser": "TrustBank",
+  "vertical": "Finance",
+  "min_score": 0,
+  "bid_cpm": 88,
+  "headline": "Banking made simple",
+  "line": "Open a savings account in minutes.",
+  "deal": "Open contextual"
+ },
+ {
+  "id": "streamflix",
+  "advertiser": "StreamFlix",
+  "vertical": "Any",
+  "min_score": 0,
+  "bid_cpm": 45,
+  "headline": "New shows every Friday",
+  "line": "First month free.",
+  "deal": "Open run-of-site"
+ }
+]

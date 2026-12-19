@@ -1,0 +1,99 @@
+"""Signal 1: page semantics. What is the reader reading?"""
+import json
+import re
+
+STAGE_BASE = {"Awareness": 25, "Consideration": 58, "Decision": 82}
+
+VERTICAL_WORDS = {
+    "Finance": ["sip", "mutual fund", "fund", "loan", "credit card", "invest", "tax", "insurance", "stock",
+                "sensex", "nifty", "emi", "interest rate", "savings", "fd", "ppf", "elss", "bank"],
+    "Auto": ["car", "suv", "ev", "electric", "mileage", "variant", "on-road", "engine", "hatchback",
+             "sedan", "test drive", "bike", "scooter", "charging"],
+    "Travel": ["trip", "itinerary", "hotel", "flight", "beach", "visa", "resort", "holiday", "travel",
+               "booking", "stay", "airport", "tour"],
+}
+DECISION_WORDS = ["best", " vs ", "versus", "compare", "comparison", "which", "price", "verdict", "buy",
+                  "book", "cheapest", "top ", "review", "pick", "budget", "emi", "variant", "on-road"]
+CONSIDERATION_WORDS = ["how to", "guide", "explained", "worth", "cost", "calculator", "should you", "pros and cons"]
+
+LLM_PROMPT = """You classify a publisher web page for contextual advertising.
+Return only JSON with keys:
+vertical (one of Finance, Auto, Travel, Other),
+subtopic (3 to 6 words),
+stage (Awareness, Consideration or Decision: how close a reader of this page is to a purchase),
+depth (Light, Medium or Deep),
+reason (one short sentence).
+Page text:
+"""
+
+
+def _depth_from_text(text):
+    words = len(text.split())
+    if words > 350:
+        return "Deep", 6
+    if words > 120:
+        return "Medium", 0
+    return "Light", -8
+
+
+def classify_keywords(text, title=""):
+    blob = f" {title} {text} ".lower()
+    counts = {v: sum(blob.count(w) for w in ws) for v, ws in VERTICAL_WORDS.items()}
+    vertical = max(counts, key=counts.get) if max(counts.values()) > 0 else "Other"
+    dec = sum(blob.count(w) for w in DECISION_WORDS)
+    con = sum(blob.count(w) for w in CONSIDERATION_WORDS)
+    stage = "Decision" if dec >= 3 else "Consideration" if (dec + con) >= 2 else "Awareness"
+    depth, adj = _depth_from_text(text)
+    top = sorted(VERTICAL_WORDS.get(vertical, []), key=lambda w: -blob.count(w))[:1]
+    word = top[0].strip() if top else "general"
+    word = word.upper() if word in ("sip", "ev", "emi", "fd", "ppf", "elss", "suv") else word
+    noun = {"Decision": "comparison", "Consideration": "guide", "Awareness": "news and stories"}[stage]
+    subtopic = f"{word} {noun}"
+    subtopic = subtopic[0].upper() + subtopic[1:]
+    return {
+        "vertical": vertical,
+        "subtopic": subtopic,
+        "stage": stage,
+        "depth": depth,
+        "page_score": max(5, min(95, STAGE_BASE[stage] + adj)),
+        "method": "Keyword reader",
+        "reason": f"{dec} buying words and {con} research words found",
+    }
+
+
+def classify_llm(text, client, model, title=""):
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[{"role": "user", "content": LLM_PROMPT + (title + "\n" + text)[:6000]}],
+        temperature=0,
+        max_tokens=200,
+    )
+    raw = resp.choices[0].message.content
+    m = re.search(r"\{.*\}", raw, re.S)
+    data = json.loads(m.group(0))
+    stage = data.get("stage", "Awareness")
+    if stage not in STAGE_BASE:
+        stage = "Awareness"
+    depth = data.get("depth", "Medium")
+    adj = {"Deep": 6, "Medium": 0, "Light": -8}.get(depth, 0)
+    return {
+        "vertical": data.get("vertical", "Other"),
+        "subtopic": data.get("subtopic", "general content"),
+        "stage": stage,
+        "depth": depth,
+        "page_score": max(5, min(95, STAGE_BASE[stage] + adj)),
+        "method": f"AI reader ({model})",
+        "reason": data.get("reason", ""),
+    }
+
+
+def profile_from_article(article):
+    return {
+        "vertical": article["vertical"],
+        "subtopic": article["subtopic"],
+        "stage": article["stage"],
+        "depth": article["depth"],
+        "page_score": article["page_score"],
+        "method": "Page Profile Store (built at crawl time)",
+        "reason": "",
+    }

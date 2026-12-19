@@ -1,0 +1,17 @@
+[
+  {"id": "fin_sip", "title": "Best SIP plans for 2027", "vertical": "Finance"},
+  {"id": "fin_sipcalc", "title": "SIP calculator: how much will Rs 5,000 a month grow to?", "vertical": "Finance"},
+  {"id": "fin_elss", "title": "ELSS vs PPF: which tax saver is better?", "vertical": "Finance"},
+  {"id": "fin_factsheet", "title": "How to read a mutual fund factsheet", "vertical": "Finance"},
+  {"id": "fin_market", "title": "Sensex closes 400 points higher", "vertical": "Finance"},
+  {"id": "auto_suv", "title": "Creta vs Seltos vs Grand Vitara", "vertical": "Auto"},
+  {"id": "auto_emi", "title": "Car loan EMI calculator", "vertical": "Auto"},
+  {"id": "auto_onroad", "title": "On-road price of mid-size SUVs in Bengaluru", "vertical": "Auto"},
+  {"id": "auto_ev", "title": "Are EVs really cheaper to run?", "vertical": "Auto"},
+  {"id": "travel_goa", "title": "Goa in 5 days: itinerary and budget", "vertical": "Travel"},
+  {"id": "travel_besttime", "title": "Best time to visit Goa", "vertical": "Travel"},
+  {"id": "travel_hotels", "title": "10 beach huts in Palolem under Rs 4,000", "vertical": "Travel"},
+  {"id": "travel_meme", "title": "21 airport moments every traveller relates to", "vertical": "Travel"},
+  {"id": "ent_wedding", "title": "Celebrity wedding photos you missed", "vertical": "Entertainment"},
+  {"id": "ent_cricket", "title": "Match highlights: India vs Australia", "vertical": "Sports"}
+]
