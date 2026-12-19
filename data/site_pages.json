@@ -1,17 +1,142 @@
 [
-  {"id": "fin_sip", "title": "Best SIP plans for 2027", "vertical": "Finance"},
-  {"id": "fin_sipcalc", "title": "SIP calculator: how much will Rs 5,000 a month grow to?", "vertical": "Finance"},
-  {"id": "fin_elss", "title": "ELSS vs PPF: which tax saver is better?", "vertical": "Finance"},
-  {"id": "fin_factsheet", "title": "How to read a mutual fund factsheet", "vertical": "Finance"},
-  {"id": "fin_market", "title": "Sensex closes 400 points higher", "vertical": "Finance"},
-  {"id": "auto_suv", "title": "Creta vs Seltos vs Grand Vitara", "vertical": "Auto"},
-  {"id": "auto_emi", "title": "Car loan EMI calculator", "vertical": "Auto"},
-  {"id": "auto_onroad", "title": "On-road price of mid-size SUVs in Bengaluru", "vertical": "Auto"},
-  {"id": "auto_ev", "title": "Are EVs really cheaper to run?", "vertical": "Auto"},
-  {"id": "travel_goa", "title": "Goa in 5 days: itinerary and budget", "vertical": "Travel"},
-  {"id": "travel_besttime", "title": "Best time to visit Goa", "vertical": "Travel"},
-  {"id": "travel_hotels", "title": "10 beach huts in Palolem under Rs 4,000", "vertical": "Travel"},
-  {"id": "travel_meme", "title": "21 airport moments every traveller relates to", "vertical": "Travel"},
-  {"id": "ent_wedding", "title": "Celebrity wedding photos you missed", "vertical": "Entertainment"},
-  {"id": "ent_cricket", "title": "Match highlights: India vs Australia", "vertical": "Sports"}
+ {
+  "id": "fin_sip",
+  "title": "Best SIP plans for 2027",
+  "vertical": "Finance"
+ },
+ {
+  "id": "fin_sipcalc",
+  "title": "SIP calculator: how much will Rs 5,000 a month grow to?",
+  "vertical": "Finance"
+ },
+ {
+  "id": "fin_elss",
+  "title": "ELSS vs PPF: which tax saver is better?",
+  "vertical": "Finance"
+ },
+ {
+  "id": "fin_factsheet",
+  "title": "How to read a mutual fund factsheet",
+  "vertical": "Finance"
+ },
+ {
+  "id": "fin_market",
+  "title": "Sensex closes 400 points higher",
+  "vertical": "Finance"
+ },
+ {
+  "id": "auto_suv",
+  "title": "Creta vs Seltos vs Grand Vitara",
+  "vertical": "Auto"
+ },
+ {
+  "id": "auto_emi",
+  "title": "Car loan EMI calculator",
+  "vertical": "Auto"
+ },
+ {
+  "id": "auto_onroad",
+  "title": "On-road price of mid-size SUVs in Bengaluru",
+  "vertical": "Auto"
+ },
+ {
+  "id": "auto_ev",
+  "title": "Are EVs really cheaper to run?",
+  "vertical": "Auto"
+ },
+ {
+  "id": "travel_goa",
+  "title": "Goa in 5 days: itinerary and budget",
+  "vertical": "Travel"
+ },
+ {
+  "id": "travel_besttime",
+  "title": "Best time to visit Goa",
+  "vertical": "Travel"
+ },
+ {
+  "id": "travel_hotels",
+  "title": "10 beach huts in Palolem under Rs 4,000",
+  "vertical": "Travel"
+ },
+ {
+  "id": "travel_meme",
+  "title": "21 airport moments every traveller relates to",
+  "vertical": "Travel"
+ },
+ {
+  "id": "ent_wedding",
+  "title": "Celebrity wedding photos you missed",
+  "vertical": "Entertainment"
+ },
+ {
+  "id": "ent_cricket",
+  "title": "Match highlights: India vs Australia",
+  "vertical": "Sports"
+ },
+ {
+  "id": "edu_cutoff",
+  "title": "CAT 2027 cutoffs for top IIMs",
+  "vertical": "Education"
+ },
+ {
+  "id": "edu_mocks",
+  "title": "Best CAT mock test series compared",
+  "vertical": "Education"
+ },
+ {
+  "id": "edu_gdpi",
+  "title": "How to prepare for IIM interviews",
+  "vertical": "Education"
+ },
+ {
+  "id": "tech_phones",
+  "title": "Best phones under Rs 30,000",
+  "vertical": "Tech"
+ },
+ {
+  "id": "tech_laptop",
+  "title": "MacBook Air vs Dell XPS",
+  "vertical": "Tech"
+ },
+ {
+  "id": "health_ins",
+  "title": "How much health cover do you need?",
+  "vertical": "Health"
+ },
+ {
+  "id": "health_check",
+  "title": "Full body checkup: which tests matter",
+  "vertical": "Health"
+ },
+ {
+  "id": "re_emi",
+  "title": "Home loan EMI calculator",
+  "vertical": "Real Estate"
+ },
+ {
+  "id": "re_areas",
+  "title": "Best areas to buy a flat in Bengaluru",
+  "vertical": "Real Estate"
+ },
+ {
+  "id": "jobs_pm",
+  "title": "How to land a product manager job",
+  "vertical": "Jobs"
+ },
+ {
+  "id": "jobs_salary",
+  "title": "PM salaries in India, 2027",
+  "vertical": "Jobs"
+ },
+ {
+  "id": "food_biryani",
+  "title": "Best biryani in Hyderabad",
+  "vertical": "Food"
+ },
+ {
+  "id": "food_quick",
+  "title": "10 quick dinners under 20 minutes",
+  "vertical": "Food"
+ }
 ]

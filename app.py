@@ -447,7 +447,9 @@ with tab_demo:
             st.caption(f"Referrer header the browser sends: `{SOURCES[src]['header']}`")
 
             head("3. WHAT THEY READ BEFORE (THIS VISIT ONLY)")
-            prior = st.multiselect("Earlier pages on this site", [p for p in SITE_PAGES if p != art.get("id")],
+            prior = st.multiselect("Earlier pages on this site (same-topic pages listed first)",
+                                   sorted([p for p in SITE_PAGES if p != art.get("id")],
+                                          key=lambda p: SITE_PAGES[p]["vertical"] != prof["vertical"]),
                                    format_func=lambda p: f"{SITE_PAGES[p]['title']}  ({SITE_PAGES[p]['vertical']})")
 
         with right:

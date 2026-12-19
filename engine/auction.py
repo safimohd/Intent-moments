@@ -3,7 +3,8 @@ import time
 
 from engine import ADS
 
-CATEGORY_CPM = {"Finance": 95, "Auto": 85, "Travel": 75, "Other": 55}
+CATEGORY_CPM = {"Finance": 95, "Auto": 85, "Travel": 75, "Education": 80, "Tech": 70, "Health": 65,
+                "Real Estate": 90, "Jobs": 60, "Food": 50, "Other": 55}
 
 
 def eligible(ad, vertical, score, confidence):

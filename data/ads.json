@@ -100,6 +100,186 @@
   "deal": "Open contextual"
  },
  {
+  "id": "catprep",
+  "advertiser": "CATPrep Pro",
+  "vertical": "Education",
+  "min_score": 71,
+  "bid_cpm": 108,
+  "headline": "Final 30-day CAT mock series",
+  "line": "Percentile predictor + IIM interview prep. Enroll today.",
+  "deal": "Ready to act (71 to 100)"
+ },
+ {
+  "id": "mbacompass",
+  "advertiser": "MBA Compass",
+  "vertical": "Education",
+  "min_score": 41,
+  "bid_cpm": 94,
+  "headline": "Compare 60+ B-schools",
+  "line": "Cutoffs, fees and placements side by side.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "learnsphere",
+  "advertiser": "LearnSphere",
+  "vertical": "Education",
+  "min_score": 0,
+  "bid_cpm": 74,
+  "headline": "Learn from top educators",
+  "line": "Free courses in business, tech and design.",
+  "deal": "Open contextual"
+ },
+ {
+  "id": "pixelphone",
+  "advertiser": "Pixelon X5",
+  "vertical": "Tech",
+  "min_score": 71,
+  "bid_cpm": 98,
+  "headline": "Pre-order the X5 today",
+  "line": "No-cost EMI and Rs 5,000 exchange bonus.",
+  "deal": "Ready to act (71 to 100)"
+ },
+ {
+  "id": "gadgetguru",
+  "advertiser": "GadgetGuru",
+  "vertical": "Tech",
+  "min_score": 41,
+  "bid_cpm": 84,
+  "headline": "Compare phones and laptops",
+  "line": "Specs, prices and expert scores in one place.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "cloudbox",
+  "advertiser": "CloudBox",
+  "vertical": "Tech",
+  "min_score": 0,
+  "bid_cpm": 62,
+  "headline": "100 GB cloud storage free",
+  "line": "Back up photos from every device.",
+  "deal": "Open contextual"
+ },
+ {
+  "id": "carefirst",
+  "advertiser": "CareFirst Health Cover",
+  "vertical": "Health",
+  "min_score": 71,
+  "bid_cpm": 96,
+  "headline": "Health cover from Rs 499 a month",
+  "line": "Cashless at 10,000+ hospitals. Buy online.",
+  "deal": "Ready to act (71 to 100)"
+ },
+ {
+  "id": "labnow",
+  "advertiser": "LabNow",
+  "vertical": "Health",
+  "min_score": 41,
+  "bid_cpm": 80,
+  "headline": "Full body checkup at home",
+  "line": "85 tests, reports in 24 hours.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "fitfuel",
+  "advertiser": "FitFuel",
+  "vertical": "Health",
+  "min_score": 0,
+  "bid_cpm": 58,
+  "headline": "Protein that tastes good",
+  "line": "Plant protein, 30% off your first order.",
+  "deal": "Open contextual"
+ },
+ {
+  "id": "skyhomes",
+  "advertiser": "SkyHomes",
+  "vertical": "Real Estate",
+  "min_score": 71,
+  "bid_cpm": 118,
+  "headline": "Book a site visit this weekend",
+  "line": "3 BHK homes near the metro, from Rs 1.2 Cr.",
+  "deal": "Ready to act (71 to 100)"
+ },
+ {
+  "id": "homeloanx",
+  "advertiser": "HomeLoanX",
+  "vertical": "Real Estate",
+  "min_score": 41,
+  "bid_cpm": 102,
+  "headline": "Home loans from 8.4%",
+  "line": "Check eligibility in 2 minutes.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "rentnest",
+  "advertiser": "RentNest",
+  "vertical": "Real Estate",
+  "min_score": 0,
+  "bid_cpm": 80,
+  "headline": "Find a flat without brokers",
+  "line": "Verified owners, zero brokerage.",
+  "deal": "Open contextual"
+ },
+ {
+  "id": "hirefast",
+  "advertiser": "HireFast",
+  "vertical": "Jobs",
+  "min_score": 71,
+  "bid_cpm": 90,
+  "headline": "Apply to 500+ product roles",
+  "line": "Get matched with recruiters this week.",
+  "deal": "Ready to act (71 to 100)"
+ },
+ {
+  "id": "resumeai",
+  "advertiser": "ResumeCraft",
+  "vertical": "Jobs",
+  "min_score": 41,
+  "bid_cpm": 76,
+  "headline": "Build an ATS-ready resume",
+  "line": "Templates loved by recruiters.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "skillup",
+  "advertiser": "SkillUp",
+  "vertical": "Jobs",
+  "min_score": 0,
+  "bid_cpm": 56,
+  "headline": "Upskill in 6 weeks",
+  "line": "Live cohorts in data, product and design.",
+  "deal": "Open contextual"
+ },
+ {
+  "id": "dinedash",
+  "advertiser": "DineDash",
+  "vertical": "Food",
+  "min_score": 71,
+  "bid_cpm": 72,
+  "headline": "50% off your first order",
+  "line": "Delivery in 30 minutes near you.",
+  "deal": "Ready to act (71 to 100)"
+ },
+ {
+  "id": "chefbox",
+  "advertiser": "ChefBox",
+  "vertical": "Food",
+  "min_score": 41,
+  "bid_cpm": 62,
+  "headline": "Meal kits for busy weeks",
+  "line": "Fresh ingredients, 20-minute recipes.",
+  "deal": "Researching (41 to 70)"
+ },
+ {
+  "id": "spicecraft",
+  "advertiser": "SpiceCraft",
+  "vertical": "Food",
+  "min_score": 0,
+  "bid_cpm": 46,
+  "headline": "Spices straight from farms",
+  "line": "Free shipping above Rs 499.",
+  "deal": "Open contextual"
+ },
+ {
   "id": "streamflix",
   "advertiser": "StreamFlix",
   "vertical": "Any",
