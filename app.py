@@ -407,10 +407,14 @@ with tab_demo:
         left, right = st.columns([1, 1.15], gap="large")
         with left:
             head("1. THE PAGE")
+            src_mode = st.radio("Page source", ["Pick a sample article", "✨ Paste your own article (AI reads it)"],
+                                horizontal=True, label_visibility="collapsed")
             options = {a["title"]: a["id"] for a in ARTICLES.values()}
-            options["Paste your own article..."] = "custom"
-            choice = st.selectbox("Publisher article", list(options))
-            if options[choice] == "custom":
+            if src_mode.startswith("✨"):
+                choice = None
+            else:
+                choice = st.selectbox("Publisher article", list(options))
+            if choice is None:
                 c_title = st.text_input("Article title", "Best 5G phones under Rs 30,000: our top picks compared")
                 c_body = st.text_area("Article text", height=140,
                                       value="We tested twelve phones for a month. Here are the best picks by camera, battery and price, with a verdict for each budget.")
