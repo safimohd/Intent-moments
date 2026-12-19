@@ -154,6 +154,12 @@ def traffic():
     return simulate()
 
 
+@st.cache_resource(show_spinner="Connecting the AI page reader...")
+def auto_model():
+    """Pick a working model once per server start, so visitors get AI without clicking anything."""
+    return find_working_model(secrets())
+
+
 def secrets():
     try:
         return st.secrets
@@ -173,6 +179,10 @@ with st.sidebar:
         st.caption("No API key set. Pasted articles are read by the built-in keyword reader. The demo works fully without AI.")
     else:
         st.caption(f"Keys found: {', '.join(keys)}")
+        if "ai" not in st.session_state:
+            found, log = auto_model()
+            st.session_state["ai"] = found
+            st.session_state["ai_log"] = log
         if st.button("Check which AI model works"):
             with st.spinner("Testing models..."):
                 found, log = find_working_model(secrets())
