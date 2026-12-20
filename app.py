@@ -426,7 +426,7 @@ with tab_try:
             if SOURCES[src]["type"] in ("Search", "AI assistant"):
                 topic = st.text_input("Search topic, only if the referrer carries it (often hidden)", "",
                                       placeholder="e.g. best SIP plans 2027")
-            st.caption(f"How we know: {SOURCES[src]['how']}. No cookie needed.")
+            st.caption(f"How we know: {SOURCES[src].get('how', 'Referer header and URL tags')}. No cookie needed.")
 
             head("3. PAGES THEY OPENED EARLIER IN THIS VISIT")
             st.caption("Before landing on this article, which other pages of the same website did this reader open in this visit? "
@@ -465,7 +465,7 @@ with tab_try:
             result_block(res, auc)
             with st.expander("All bids for this impression (intent buyers bid more as the score rises)"):
                 if auc["bids"]:
-                    st.dataframe(pd.DataFrame([{"Advertiser": b["advertiser"], "Deal": b["deal"], "Base bid (Rs)": b["base_bid"],
+                    st.dataframe(pd.DataFrame([{"Advertiser": b["advertiser"], "Deal": b["deal"], "Base bid (Rs)": b.get("base_bid", b["bid_cpm"]),
                                                 "Bid for this score (Rs)": b["bid_cpm"]}
                                                for b in auc["bids"]]), hide_index=True, width="stretch")
                 else:
