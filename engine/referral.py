@@ -3,14 +3,14 @@
 SOURCES = {
     # Scored by HOW the reader arrived, not by platform. Bases are starting values,
     # calibrated per vertical in the shadow test from CTR and conversion by arrival type.
-    "Clicked an ad (paid social or search)": {"type": "Paid ad click", "header": "https://l.instagram.com/?utm_medium=paid_social", "base": 85},
-    "ChatGPT / Perplexity answer": {"type": "AI assistant", "header": "https://chatgpt.com/", "base": 85},
-    "Google (search or AI Overview)": {"type": "Search", "header": "https://www.google.com/", "base": 70},
-    "Bing search": {"type": "Search", "header": "https://www.bing.com/", "base": 70},
-    "Email newsletter": {"type": "Newsletter", "header": "https://mail.google.com/", "base": 55},
-    "Instagram / Facebook post (organic scroll)": {"type": "Organic social", "header": "https://l.facebook.com/", "base": 25},
-    "WhatsApp forward": {"type": "Social", "header": "(none, app traffic)", "base": None},
-    "Typed URL / no referrer": {"type": "Direct or unknown", "header": "(none)", "base": None},
+    "Clicked an ad (paid social or search)": {"type": "Paid ad click", "header": "https://l.instagram.com/", "how": "Referer + utm_medium=paid_social or cpc in the landing URL", "base": 85},
+    "ChatGPT / Perplexity answer": {"type": "AI assistant", "header": "https://chatgpt.com/", "how": "Referer chatgpt.com or utm_source=chatgpt.com", "base": 85},
+    "Google (search or AI Overview)": {"type": "Search", "header": "https://www.google.com/", "how": "Referer google.com (query hidden)", "base": 70},
+    "Bing search": {"type": "Search", "header": "https://www.bing.com/", "how": "Referer bing.com (query hidden)", "base": 70},
+    "Email newsletter": {"type": "Newsletter", "header": "https://mail.google.com/", "how": "utm_medium=email in the landing URL", "base": 55},
+    "Instagram / Facebook post (organic scroll)": {"type": "Organic social", "header": "https://l.instagram.com/", "how": "Referer instagram or facebook, no paid tag", "base": 25},
+    "WhatsApp forward": {"type": "Social", "header": "(none, app traffic)", "how": "Nothing sent by the app", "base": None},
+    "Typed URL / no referrer": {"type": "Direct or unknown", "header": "(none)", "how": "Nothing sent", "base": None},
 }
 
 BUYING_WORDS = ["best", "vs", "compare", "price", "buy", "book", "apply", "cheapest", "review",

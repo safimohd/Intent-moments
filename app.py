@@ -15,7 +15,7 @@ from engine.referral import SOURCES
 from engine.score import WEIGHTS, run, stage_for
 from simulate import CTR_BY_STAGE, simulate
 
-st.set_page_config(page_title="Intent Moments | Prototype", page_icon="🎯", layout="wide")
+st.set_page_config(page_title="Intent Moments | Prototype", page_icon="🎯", layout="wide", initial_sidebar_state="collapsed")
 
 PURPLE, PINK, LAV, CHARCOAL, GRAY = "#7C4DD6", "#E21B6F", "#F3EFFC", "#1E1E2A", "#6B6B78"
 STAGE_COL = {"Browsing": "#B79BF0", "Researching": "#7C4DD6", "Ready to act": "#E21B6F"}
@@ -90,11 +90,11 @@ def gauge(score, stage, height=210):
 def signal_bars(res):
     rows = [("Page", res["page"]["page_score"], True),
             ("Referral", res["referral"]["score"] or 0, res["referral"]["present"]),
-            ("Session", res["session"]["score"], True)]
+            ("Session", res["session"]["score"], res["session"]["present"])]
     fig = go.Figure()
     for name, val, present in rows:
         fig.add_bar(y=[name], x=[val], orientation="h", marker_color=PURPLE if present else "#D9D6E0",
-                    text=[f"{val}" if present else "missing"], textposition="outside", showlegend=False)
+                    text=[f"{val}" if present else ("skipped" if name == "Session" else "missing")], textposition="outside", showlegend=False)
     fig.update_layout(height=150, margin=dict(l=10, r=30, t=5, b=5), xaxis=dict(range=[0, 110], visible=False),
                       yaxis=dict(autorange="reversed"), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                       bargap=0.35)
@@ -282,23 +282,20 @@ STEPS = [
     ("The score", "The clues become one <b>Intent Moment Score</b> from 0 to 100: <b>Browsing</b> (0 to 40), <b>Researching</b> (41 to 70), <b>Ready to act</b> (71 to 100)."),
     ("The payoff", "Advertisers bid more for ready readers and pay less per click. Publishers earn more per view. No cookies, no personal data."),
 ]
-cols = st.columns(4, gap="small")
-for i, (col, (h, b)) in enumerate(zip(cols, STEPS), start=1):
-    col.markdown(f'<div class="im-step"><span class="n">{i}</span><span class="h">{h}</span><div class="b">{b}</div></div>',
-                 unsafe_allow_html=True)
-st.write("")
-guide("Start with tab 1: pick an article, a reader and an ad server, and watch the ad slot fill live. Then tabs 2 and 3 show who makes money from it, "
-      "tab 4 shows it is fast and private, and tab 5 shows where it goes next.", "START HERE")
+with st.expander("New here? The idea in 4 steps", expanded=False):
+    cols = st.columns(4, gap="small")
+    for i, (col, (h, b)) in enumerate(zip(cols, STEPS), start=1):
+        col.markdown(f'<div class="im-step"><span class="n">{i}</span><span class="h">{h}</span><div class="b">{b}</div></div>',
+                     unsafe_allow_html=True)
+guide("Tab 1: pick an article and a reader, and watch the ad slot fill live. Switch the ad server between Today and Intent Moments to compare. "
+      "Tab 2 lets you try your own article. Tab 3 shows the money.", "START HERE")
 
-tab_demo, tab_adv, tab_pub, tab_hood, tab_next = st.tabs(
-    ["1. Live demo", "2. Advertiser view (Rahul)", "3. Publisher view (Priya)", "4. Under the hood", "5. What's next 🚀"])
+tab_demo, tab_try, tab_biz, tab_hood, tab_next = st.tabs(
+    ["1. Live demo", "2. Try your own", "3. Business impact", "4. How it works & privacy", "5. What's next 🚀"])
 
 # ---------- LIVE DEMO ----------
 with tab_demo:
-    mode = st.radio("Mode", ["Watch it live", "Meera vs Arjun: side by side", "Build your own reader"], horizontal=True,
-                    label_visibility="collapsed")
-
-    if mode == "Watch it live":
+    if True:
         guide("Choose an article, a reader and an ad server. The page loads the way the reader sees it while the ad server works, "
               "and the ad slot fills with the ad that won. Switch between <b>Today's ad server</b> and <b>Intent Moments</b> "
               "for the same reader to see the difference, or keep the ad server fixed and change the reader.")
@@ -309,10 +306,11 @@ with tab_demo:
         READERS = {
             "Meera: asked ChatGPT, read 2 related pages": ("Meera", "ChatGPT / Perplexity answer", related),
             "Kabir: clicked a newsletter link, first page": ("Kabir", "Email newsletter", []),
-            "Arjun: tapped an Instagram post, first page": ("Arjun", "Instagram / Facebook post (organic scroll)", []),
+            "Arjun: tapped a friend's Instagram post while scrolling, first page": ("Arjun", "Instagram / Facebook post (organic scroll)", []),
+            "Riya: clicked an Instagram ad for this topic, first page": ("Riya", "Clicked an ad (paid social or search)", []),
         }
         who = c2.selectbox("2. Reader", list(READERS))
-        server = c3.radio("3. Ad server", ["Intent Moments", "Today (page label only)"])
+        server = c3.radio("3. Ad server", ["Intent Moments", "Today (page-matched ad)"])
         ours = server == "Intent Moments"
         name, src, prior = READERS[who]
         key = (art_id, who, server)
@@ -320,8 +318,8 @@ with tab_demo:
         prof = profile_from_article(art)
         res, auc = serve(prof, src, "", prior)
         st.session_state["last"] = (res, auc, art["url"])
-        today_ad = next((a for a in sorted(ADS, key=lambda a: -a["bid_cpm"])
-                         if a["min_score"] == 0 and a["vertical"] in (art["vertical"], "Any")), None)
+        # Today: Media.net already matches the ad to the page. Same ad, same price for every reader.
+        today_ad = next((a for a in sorted(ADS, key=lambda a: -a["bid_cpm"]) if a["vertical"] == art["vertical"]), None)
         flat = auc["flat_cpm"]
         ad = auc["winner"] if ours else today_ad
 
@@ -336,7 +334,8 @@ with tab_demo:
                     ("Reading the page", f"{prof['vertical']}, {prof['subtopic']}, {prof['stage']} stage: page score {prof['page_score']}"),
                     ("Reading how they arrived", f"Referrer {SOURCES[src]['header']} means {res['referral']['type']}: "
                      + (f"arrival score {res['referral']['score']}" if res['referral']['present'] else "no referrer, weight moved to other signals")),
-                    ("Reading the journey this visit", f"{len(prior)} earlier page(s), {res['session']['related']} related: journey score {res['session']['score']}"),
+                    ("Reading the journey this visit", (f"{len(prior)} earlier page(s), {res['session']['related']} related: journey score {res['session']['score']}"
+                                                        if res['session']['present'] else "First page of the visit: signal skipped, no penalty")),
                     ("Scoring the moment", f"Intent Moment Score {res['score']}, {res['stage']}, {res['confidence']} confidence"),
                     ("Running the auction", f"{len(auc['bids'])} eligible bids, winner "
                      + (f"{auc['winner']['advertiser']} at Rs {auc['winner']['bid_cpm']} CPM" if auc['winner'] else "none")),
@@ -344,10 +343,11 @@ with tab_demo:
                 done = f"Ad served by Intent Moments. Scoring and auction took {res['total_ms']:.2f} ms of compute"
             else:
                 steps = [
-                    ("Reading the page label", f"Category: {art['vertical']}. Nothing else is known about this reader."),
-                    ("Running the auction", f"Every {art['vertical']} impression is sold the same way, at about Rs {flat} CPM"),
+                    ("Reading the page", f"Topic: {art['vertical']}, {prof['subtopic']}. The ad is matched to the page."),
+                    ("Running the auction", f"Page-relevant ad: {today_ad['advertiser'] if today_ad else 'none'}, about Rs {flat} CPM. "
+                     "Nothing tells the auction which readers are close to buying."),
                 ]
-                done = f"Ad served by today's ad server: same ad for every reader of this page"
+                done = "Ad served by today's contextual targeting: relevant to the page, same ad and price for every reader"
             with status_box, st.status(f"Ad request from {art['site']} for {name}...", expanded=True) as stt:
                 for h, d in steps:
                     time.sleep(0.6)
@@ -363,52 +363,26 @@ with tab_demo:
             k2.metric("Ad that won", ad["advertiser"] if ad else "None")
             k3.metric("Advertiser paid (CPM)", f"Rs {ad['bid_cpm']}" if ad else "n/a",
                       f"{(ad['bid_cpm'] / flat - 1) * 100:+.0f}% vs today's Rs {flat}" if ad else None)
-            k4.metric("Today this reader would see", today_ad["advertiser"] if today_ad else "n/a",
-                      "switch the ad server to compare", delta_color="off", delta_arrow="off")
-            msg = "Now switch the ad server to Today, or pick another reader. Same article, different moment, different ad."
+            k4.metric("Today every reader sees", today_ad["advertiser"] if today_ad else "n/a",
+                      f"at about Rs {flat}, whoever the reader is", delta_color="off", delta_arrow="off")
+            msg = "Same article, different moment: the ad and the price follow the reader's intent. Switch to Today to compare."
         else:
-            k1.metric("Intent Moment Score", "not used", "reader is invisible", delta_color="off", delta_arrow="off")
+            k1.metric("Intent Moment Score", "not used", "page known, moment unknown", delta_color="off", delta_arrow="off")
             k2.metric("Ad shown", ad["advertiser"] if ad else "None")
             k3.metric("Advertiser paid (CPM)", f"Rs {flat}", "one price for every reader", delta_color="off", delta_arrow="off")
             k4.metric("With Intent Moments", auc["winner"]["advertiser"] if auc["winner"] else "n/a",
                       f"{res['stage']} reader, Rs {auc['winner']['bid_cpm']} CPM" if auc["winner"] else None,
                       delta_color="off", delta_arrow="off")
-            msg = "Today Meera, Kabir and Arjun all see this same ad. Switch the ad server to Intent Moments to see what changes."
+            msg = ("Today's ad already fits the page, but every reader gets it at the same price. The advertiser overpays for casual "
+                   "readers and underbids for ready ones. Switch to Intent Moments to see what changes.")
         st.markdown(f'<div class="im-strip">{msg}</div>', unsafe_allow_html=True)
 
-    elif mode.startswith("Meera"):
-        guide("Meera and Arjun open the <b>same SIP article</b>. A normal ad server would treat them the same. "
-              "Look at each reader's score, the three purple bars that explain it "
-              "(<b>Page</b> = what they read, <b>Referral</b> = how they arrived, <b>Session</b> = what they read earlier this visit), "
-              "and the pink box: which ad they get and what the advertiser pays.")
-        art = ARTICLES["fin_sip"]
-        prof = profile_from_article(art)
-        head("SAME PAGE")
-        article_card(art["title"], art["site"], art["body"], prof)
-        st.write("")
-        readers = [
-            ("Meera, 26", "First-time investor", "ChatGPT / Perplexity answer", ["fin_sipcalc", "fin_elss"]),
-            ("Arjun, 28", "Scrolling in his lunch break", "Instagram / Facebook post (organic scroll)", []),
-        ]
-        cols = st.columns(2, gap="large")
-        for col, (name, who, src, prior) in zip(cols, readers):
-            with col:
-                head(name.upper())
-                st.markdown(
-                    f'<div class="im-card"><b>{esc(who)}</b><br>'
-                    f'Arrived from: <b>{esc(src)}</b><br>'
-                    f'Earlier this visit: <b>{esc(", ".join(SITE_PAGES[p]["title"] for p in prior) or "nothing, first page")}</b></div>',
-                    unsafe_allow_html=True)
-                res, auc = serve(prof, src, "", prior)
-                st.session_state["last"] = (res, auc, art["url"])
-                result_block(res, auc, compact=True)
-        st.markdown('<div class="im-strip">Meera and Arjun read the same article. Intent Moments is what lets the ad server tell them apart.</div>',
-                    unsafe_allow_html=True)
 
-    else:
+with tab_try:
+    if True:
         guide("You are the ad server now. Change any of the three clues on the left and watch the score, "
-              "the stage and the winning ad change on the right. <b>Try this:</b> switch the referrer to Facebook, "
-              "then add two earlier Finance pages and see the score climb back.", "PLAY WITH IT")
+              "the stage and the winning ad change on the right. <b>Try this:</b> switch the referrer to an organic Instagram scroll, "
+              "then add two earlier pages on the same topic and watch the score and the bids climb back.", "PLAY WITH IT")
         left, right = st.columns([1, 1.15], gap="large")
         with left:
             head("1. THE PAGE")
@@ -449,7 +423,7 @@ with tab_demo:
             if SOURCES[src]["type"] in ("Search", "AI assistant"):
                 topic = st.text_input("Search topic, only if the referrer carries it (often hidden)", "",
                                       placeholder="e.g. best SIP plans 2027")
-            st.caption(f"Referrer header the browser sends: `{SOURCES[src]['header']}`")
+            st.caption(f"How we know: {SOURCES[src]['how']}. No cookie needed.")
 
             head("3. PAGES THEY OPENED EARLIER IN THIS VISIT")
             st.caption("Before landing on this article, which other pages of the same website did this reader open in this visit? "
@@ -486,9 +460,10 @@ with tab_demo:
             res, auc = serve(prof, src, topic, prior, extra)
             st.session_state["last"] = (res, auc, art["url"])
             result_block(res, auc)
-            with st.expander("All bids for this impression"):
+            with st.expander("All bids for this impression (intent buyers bid more as the score rises)"):
                 if auc["bids"]:
-                    st.dataframe(pd.DataFrame([{"Advertiser": b["advertiser"], "Deal": b["deal"], "Bid CPM (Rs)": b["bid_cpm"]}
+                    st.dataframe(pd.DataFrame([{"Advertiser": b["advertiser"], "Deal": b["deal"], "Base bid (Rs)": b["base_bid"],
+                                                "Bid for this score (Rs)": b["bid_cpm"]}
                                                for b in auc["bids"]]), hide_index=True, width="stretch")
                 else:
                     st.write("No eligible bids.")
@@ -496,7 +471,7 @@ with tab_demo:
                     st.caption(f"Publisher floor for scores of 80+: Rs {auc['floor']}")
 
 # ---------- ADVERTISER ----------
-with tab_adv:
+with tab_biz:
     df = traffic()
     guide("Rahul buys ads for a mutual fund app. Today he pays for every Finance page view, even readers who are just browsing. "
           "With Intent Moments he sets a <b>minimum score</b> and only pays for readers above it. "
@@ -537,7 +512,8 @@ with tab_adv:
     st.caption("Simulated traffic of 8,000 page views. CTR assumptions by stage: Browsing 0.30%, Researching 0.85%, Ready to act 2.10%.")
 
 # ---------- PUBLISHER ----------
-with tab_pub:
+with tab_biz:
+    st.divider()
     df = traffic()
     guide("Priya runs a finance and travel site. <b>RPM</b> is what she earns per 1,000 page views. "
           "Here the same 8,000 simulated page views are priced two ways: today (one label per page) and with Intent Moments. "
@@ -614,8 +590,10 @@ with tab_hood:
 
     head("THE RULES")
     st.markdown(
-        f"- **Score** = {WEIGHTS['page']} × Page + {WEIGHTS['referral']} × Referral + {WEIGHTS['session']} × Session "
-        "(if the referrer is missing, weights are re-balanced over the other two)\n"
+        f"- **Score** = {WEIGHTS['page']} × Page + {WEIGHTS['referral']} × Referral + {WEIGHTS['session']} × Session. "
+        "A missing signal is skipped and the weights re-balance: a first page or a stripped referrer never counts against the reader\n"
+        "- **Arrival is scored by how they came, not by platform:** clicked an ad or cited by an AI assistant = high, search = medium-high, "
+        "newsletter = medium, organic social scroll = low-medium. Read from the Referer header and URL tags. Starting values, set per vertical in the shadow test\n"
         "- **Stages:** 0 to 40 Browsing, 41 to 70 Researching, 71 to 100 Ready to act\n"
         "- **Confidence:** 3 signals High, 2 Medium, page only Low. Low confidence never gets Ready-to-act deals\n"
         "- **Auction:** first-price; advertisers bid on intent deals; for scores of 80+ the publisher floor is the one-label CPM\n"
