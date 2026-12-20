@@ -243,7 +243,7 @@ def secrets():
 # ---------- sidebar ----------
 with st.sidebar:
     st.markdown("### Intent Moments")
-    st.caption("Contextual targeting that scores why a reader is here, without cookies or personal data.")
+    st.caption("Contextual targeting that scores why a reader is here, without third-party cookies or personal data.")
     st.markdown("**How to use**\n1. *Watch it live*: load a page as Meera, Kabir or Arjun\n2. Compare side by side, or build your own reader\n3. See what Rahul and Priya get\n4. Look under the hood\n5. See what is coming next")
     st.divider()
     st.markdown("**AI page reader**")
@@ -281,7 +281,7 @@ STEPS = [
     ("The problem", "Today the ad server sees only the page label, like <b>Finance</b>. Every reader on that page looks the same and gets the same price."),
     ("The idea", "On every page load, read three privacy-safe clues: <b>what</b> they are reading, <b>how</b> they arrived, and <b>what they read before</b> on this site."),
     ("The score", "The clues become one <b>Intent Moment Score</b> from 0 to 100: <b>Browsing</b> (0 to 40), <b>Researching</b> (41 to 70), <b>Ready to act</b> (71 to 100)."),
-    ("The payoff", "Advertisers bid more for ready readers and pay less per click. Publishers earn more per view. No cookies, no personal data."),
+    ("The payoff", "Advertisers bid more for ready readers and pay less per click. Publishers earn more per view. No third-party cookies, no personal data."),
 ]
 with st.expander("▶  New here? Watch the 30-second story", expanded=False):
     st.image(str(Path(__file__).parent / "data" / "story.gif"), width="stretch")
@@ -426,7 +426,7 @@ with tab_try:
             if SOURCES[src]["type"] in ("Search", "AI assistant"):
                 topic = st.text_input("Search topic, only if the referrer carries it (often hidden)", "",
                                       placeholder="e.g. best SIP plans 2027")
-            st.caption(f"How we know: {SOURCES[src].get('how', 'Referer header and URL tags')}. No cookie needed.")
+            st.caption(f"How we know: {SOURCES[src].get('how', 'Referer header and URL tags')}. No third-party cookie needed.")
 
             head("3. PAGES THEY OPENED EARLIER IN THIS VISIT")
             st.caption("Before landing on this article, which other pages of the same website did this reader open in this visit? "
@@ -585,7 +585,7 @@ with tab_hood:
             })
         with c2:
             head("WHAT IT NEVER SEES")
-            for x in ["Cookies or user IDs", "Name, email, phone or any personal data", "IP address or device fingerprint",
+            for x in ["Third-party cookies or cross-site user IDs", "Name, email, phone or any personal data", "IP address or device fingerprint",
                       "Browsing on other websites", "Anything after the tab is closed (session data is cleared)"]:
                 st.markdown(f"🚫 {x}")
     else:
@@ -628,13 +628,13 @@ with tab_next:
             f'<div class="b">{b}</div></div>', unsafe_allow_html=True)
 
     st.write("")
-    head("PREVIEW, PHASE 2: THE SCORE RISES WHILE KABIR READS")
+    head("PREVIEW, PHASE 2: THE SCORE RISES WHILE ARJUN READS")
     art = ARTICLES["fin_sip"]
     prof = profile_from_article(art)
-    base, _ = serve(prof, "Email newsletter", "", [])
+    base, _ = serve(prof, "Instagram / Facebook post (organic scroll)", "", [])
     a, b = st.columns([1, 1.1], gap="large")
     with a:
-        st.markdown(f"Kabir opened the SIP article from a newsletter. On arrival he scores **{base['score']}** (Researching). "
+        st.markdown(f"Arjun tapped a friend's Instagram post and landed on the SIP article. On arrival he scores **{base['score']}** ({base['stage']}). "
                     "Now watch what he does on the page.")
         scroll = st.slider("Scroll depth (%)", 0, 100, 20, step=10)
         dwell = st.slider("Time on page (seconds)", 0, 240, 30, step=15)
@@ -659,7 +659,7 @@ with tab_next:
     c1, c2 = st.columns(2, gap="large")
     with c1:
         head("PREVIEW, PHASE 3: WEIGHTS THAT LEARN")
-        st.markdown("Today every vertical uses the same 40 / 30 / 30 split. With conversion feedback, each vertical learns its own.")
+        st.markdown("The MVP uses fixed starting weights for every vertical. With conversion feedback, each vertical learns its own mix of page, arrival and journey.")
         W = pd.DataFrame({
             "Vertical": ["MVP (all)", "Finance", "Auto", "Travel"],
             "Page": [40, 35, 30, 45], "Arrival": [30, 25, 25, 35], "Journey": [30, 40, 45, 20],
@@ -691,4 +691,4 @@ with tab_next:
     }
   }
 }""", language="json")
-        st.caption("No user ID, cookie or IP inside the signal: only the moment.")
+        st.caption("No user ID, third-party cookie or IP inside the signal: only the moment.")
