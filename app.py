@@ -281,7 +281,8 @@ STEPS = [
     ("The problem", "Today the ad server sees only the page label, like <b>Finance</b>. Every reader on that page looks the same and gets the same price."),
     ("The idea", "On every page load, read three privacy-safe clues: <b>what</b> they are reading, <b>how</b> they arrived, and <b>what they read before</b> on this site."),
     ("The score", "The clues become one <b>Intent Moment Score</b> from 0 to 100: <b>Browsing</b> (0 to 40), <b>Researching</b> (41 to 70), <b>Ready to act</b> (71 to 100)."),
-    ("The payoff", "Advertisers bid more for ready readers and pay less per click. Publishers earn more per view. No third-party cookies, no personal data."),
+    ("The payoff", "Advertisers bid more for ready readers and pay less per click. Publishers earn more per view. Works with or without an "
+                   "audience ID: with one, it tunes the bid to the moment; without one, it is the only intent signal."),
 ]
 with st.expander("▶  New here? Watch the 30-second story", expanded=False):
     st.image(str(Path(__file__).parent / "data" / "story.gif"), width="stretch")
@@ -301,7 +302,11 @@ with tab_demo:
     if True:
         guide("Choose an article, a reader and an ad server. The page loads the way the reader sees it while the ad server works, "
               "and the ad slot fills with the ad that won. Switch between <b>Today's ad server</b> and <b>Intent Moments</b> "
-              "for the same reader to see the difference, or keep the ad server fixed and change the reader.")
+              "for the same reader to see the difference, or keep the ad server fixed and change the reader.<br><br>"
+              "<b>Reader has an audience ID?</b> Some readers carry an audience ID (a cookie) that tells buyers <i>who</i> they are, "
+              "for example \"in-market for mutual funds\". Turn the switch on to see that case: Intent Moments then adjusts the buyer's bid "
+              "for <i>this moment</i>, up when the reader is ready, down when they are just browsing. Readers without an ID "
+              "(Safari, opt-outs, many apps) give buyers no intent at all, so there the score is the only intent signal.")
         c1, c2, c3 = st.columns([1.35, 1.1, 0.9], gap="medium")
         art_id = c1.selectbox("1. Article", list(ARTICLES), format_func=lambda a: f"{ARTICLES[a]['site']}  |  {ARTICLES[a]['title']}")
         art = ARTICLES[art_id]
