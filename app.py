@@ -1,4 +1,5 @@
 import html
+from pathlib import Path
 import time
 
 import pandas as pd
@@ -282,7 +283,9 @@ STEPS = [
     ("The score", "The clues become one <b>Intent Moment Score</b> from 0 to 100: <b>Browsing</b> (0 to 40), <b>Researching</b> (41 to 70), <b>Ready to act</b> (71 to 100)."),
     ("The payoff", "Advertisers bid more for ready readers and pay less per click. Publishers earn more per view. No cookies, no personal data."),
 ]
-with st.expander("New here? The idea in 4 steps", expanded=False):
+with st.expander("▶  New here? Watch the 30-second story", expanded=False):
+    st.image(str(Path(__file__).parent / "data" / "story.gif"), width="stretch")
+with st.expander("The idea in 4 steps", expanded=False):
     cols = st.columns(4, gap="small")
     for i, (col, (h, b)) in enumerate(zip(cols, STEPS), start=1):
         col.markdown(f'<div class="im-step"><span class="n">{i}</span><span class="h">{h}</span><div class="b">{b}</div></div>',
