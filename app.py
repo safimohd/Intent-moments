@@ -244,7 +244,7 @@ def secrets():
 with st.sidebar:
     st.markdown("### Intent Moments")
     st.caption("Contextual targeting that scores why a reader is here, without third-party cookies or personal data.")
-    st.markdown("**How to use**\n1. *Watch it live*: load a page as Meera, Kabir or Arjun\n2. Compare side by side, or build your own reader\n3. See what Rahul and Priya get\n4. Look under the hood\n5. See what is coming next")
+    st.markdown("**How to use**\n1. Live demo: pick a reader, compare Today vs Intent Moments\n2. Try your own article\n3. Business impact\n4. How it works & privacy\n5. What's next")
     st.divider()
     st.markdown("**AI page reader**")
     keys = available_keys(secrets())
