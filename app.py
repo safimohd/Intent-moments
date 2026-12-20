@@ -326,7 +326,10 @@ with tab_demo:
         flat = auc["flat_cpm"]
         ad = auc["winner"] if ours else today_ad
 
-        replay = st.button("↻  Replay the page load")
+        b1, b2 = st.columns([1, 2.4])
+        replay = b1.button("↻  Replay the page load")
+        has_id = b2.toggle("Reader has an audience ID (cookie)", value=False,
+                           help="Shows how Intent Moments complements audience data when the buyer can recognise the reader.")
         status_box = st.container()
         page_ph = st.empty()
         animate = replay or st.session_state.get("live_key") != key
@@ -379,6 +382,28 @@ with tab_demo:
             msg = ("Today's ad already fits the page, but every reader gets it at the same price. The advertiser overpays for casual "
                    "readers and underbids for ready ones. Switch to Intent Moments to see what changes.")
         st.markdown(f'<div class="im-strip">{msg}</div>', unsafe_allow_html=True)
+
+        if has_id:
+            SEG = {"Finance": "in-market for mutual funds", "Auto": "in-market for SUVs", "Travel": "planning a beach holiday",
+                   "Education": "MBA aspirant", "Tech": "in-market for phones", "Health": "health-conscious",
+                   "Real Estate": "home buyer", "Jobs": "job seeker", "Food": "food lover"}
+            seg = SEG.get(art["vertical"], "interested in this topic")
+            aud_bid = round(flat * 1.15)
+            mult = 1.15 if res["score"] >= 71 else (1.0 if res["score"] >= 41 else 0.8)
+            combo = round(aud_bid * mult)
+            st.write("")
+            head("WHEN THE READER HAS AN AUDIENCE ID")
+            st.markdown(f'<div class="im-card" style="min-height:0">Audience data says: <b>{esc(name)} is {esc(seg)}</b> '
+                        f'(built from the last 30 days). It says <b>who</b> this reader is, not what they are doing <b>right now</b>.</div>',
+                        unsafe_allow_html=True)
+            a1, a2, a3 = st.columns(3)
+            a1.metric("Audience only (today)", f"Rs {aud_bid}", "same bid all month", delta_color="off", delta_arrow="off")
+            a2.metric("Audience + Intent Moment", f"Rs {combo}",
+                      f"{(mult - 1) * 100:+.0f}% for a {res['stage'].lower()} moment ({res['score']})",
+                      delta_color="normal" if mult >= 1 else "inverse")
+            a3.metric("Moment multiplier rule", "71+: +15%", "41 to 70: no change, under 41: -20%", delta_color="off", delta_arrow="off")
+            st.caption("With an ID, Intent Moments adds 'now' to 'who': the buyer leans in when the reader is ready and saves money "
+                       "when they are just browsing. The size of this lift is measured in the A/B test, not assumed.")
 
 
 with tab_try:
