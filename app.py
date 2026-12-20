@@ -309,7 +309,7 @@ with tab_demo:
         READERS = {
             "Meera: asked ChatGPT, read 2 related pages": ("Meera", "ChatGPT / Perplexity answer", related),
             "Kabir: clicked a newsletter link, first page": ("Kabir", "Email newsletter", []),
-            "Arjun: tapped an Instagram post, first page": ("Arjun", "Facebook / Instagram post", []),
+            "Arjun: tapped an Instagram post, first page": ("Arjun", "Instagram / Facebook post (organic scroll)", []),
         }
         who = c2.selectbox("2. Reader", list(READERS))
         server = c3.radio("3. Ad server", ["Intent Moments", "Today (page label only)"])
@@ -388,7 +388,7 @@ with tab_demo:
         st.write("")
         readers = [
             ("Meera, 26", "First-time investor", "ChatGPT / Perplexity answer", ["fin_sipcalc", "fin_elss"]),
-            ("Arjun, 28", "Scrolling in his lunch break", "Facebook / Instagram post", []),
+            ("Arjun, 28", "Scrolling in his lunch break", "Instagram / Facebook post (organic scroll)", []),
         ]
         cols = st.columns(2, gap="large")
         for col, (name, who, src, prior) in zip(cols, readers):

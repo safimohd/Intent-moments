@@ -11,11 +11,14 @@ from engine.score import run
 SOURCE_MIX = [
     ("Google (search or AI Overview)", 0.34),
     ("ChatGPT / Perplexity answer", 0.08),
-    ("Facebook / Instagram post", 0.18),
+    ("Instagram / Facebook post (organic scroll)", 0.14),
+    ("Clicked an ad (paid social or search)", 0.04),
     ("Email newsletter", 0.07),
     ("WhatsApp forward", 0.10),
     ("Typed URL / no referrer", 0.23),
 ]
+# News and light pages get most of the traffic; deep comparison pages get less (as on real publisher sites).
+ART_WEIGHT = {"fin_market": 0.26, "travel_meme": 0.22, "auto_ev": 0.16, "fin_sip": 0.12, "auto_suv": 0.12, "travel_goa": 0.12}
 CTR_BY_STAGE = {"Browsing": 0.0030, "Researching": 0.0085, "Ready to act": 0.0210}
 
 
@@ -34,7 +37,7 @@ def simulate(n=8000, seed=7):
     arts = list(ARTICLES.values())
     rows = []
     for _ in range(n):
-        art = rng.choice(arts)
+        art = rng.choices(arts, weights=[ART_WEIGHT.get(a["id"], 0.1) for a in arts])[0]
         prof = profile_from_article(art)
         src = rng.choices(srcs, weights=wts)[0]
         prior = _prior_pages(rng, art["vertical"])

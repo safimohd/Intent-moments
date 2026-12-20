@@ -17,7 +17,10 @@ def stage_for(score):
 
 
 def combine(page, ref, ses):
-    parts = {"page": page["page_score"], "session": ses["score"]}
+    # The journey only counts when this visit has earlier pages: a bonus, never a penalty.
+    parts = {"page": page["page_score"]}
+    if ses["present"]:
+        parts["session"] = ses["score"]
     if ref["present"]:
         parts["referral"] = ref["score"]
     total_w = sum(WEIGHTS[k] for k in parts)
@@ -49,7 +52,8 @@ def run(page_profile, source, topic, prior_pages, extra_pages=None):
     reasons = [
         f"Page: {page['subtopic']}, {page['stage'].lower()} stage ({page['page_score']}/100)",
         f"Arrival: {ref['reason']}" + (f" ({ref['score']}/100)" if ref["present"] else ""),
-        f"Journey: {ses['reason']} ({ses['score']}/100)",
+        f"Journey: {ses['reason']} ({ses['score']}/100)" if ses["present"]
+        else "Journey: first page of the visit, so this signal is skipped (no penalty)",
     ]
     if not ref["present"]:
         reasons.append("Referrer missing: weights re-balanced over the other two signals, confidence lowered")

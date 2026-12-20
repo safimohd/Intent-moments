@@ -1,11 +1,14 @@
 """Signal 2: referral intelligence. How did the reader arrive?"""
 
 SOURCES = {
-    "ChatGPT / Perplexity answer": {"type": "AI assistant", "header": "https://chatgpt.com/", "base": 87},
+    # Scored by HOW the reader arrived, not by platform. Bases are starting values,
+    # calibrated per vertical in the shadow test from CTR and conversion by arrival type.
+    "Clicked an ad (paid social or search)": {"type": "Paid ad click", "header": "https://l.instagram.com/?utm_medium=paid_social", "base": 85},
+    "ChatGPT / Perplexity answer": {"type": "AI assistant", "header": "https://chatgpt.com/", "base": 85},
     "Google (search or AI Overview)": {"type": "Search", "header": "https://www.google.com/", "base": 70},
     "Bing search": {"type": "Search", "header": "https://www.bing.com/", "base": 70},
     "Email newsletter": {"type": "Newsletter", "header": "https://mail.google.com/", "base": 55},
-    "Facebook / Instagram post": {"type": "Social", "header": "https://l.facebook.com/", "base": 8},
+    "Instagram / Facebook post (organic scroll)": {"type": "Organic social", "header": "https://l.facebook.com/", "base": 25},
     "WhatsApp forward": {"type": "Social", "header": "(none, app traffic)", "base": None},
     "Typed URL / no referrer": {"type": "Direct or unknown", "header": "(none)", "base": None},
 }
