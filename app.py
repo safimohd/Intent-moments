@@ -91,7 +91,7 @@ def gauge(score, stage, height=210):
 def signal_bars(res):
     rows = [("Page", res["page"]["page_score"], True),
             ("Referral", res["referral"]["score"] or 0, res["referral"]["present"]),
-            ("Session", res["session"]["score"], res["session"]["present"])]
+            ("Session", res["session"]["score"], res["session"]["related"] > 0)]
     fig = go.Figure()
     for name, val, present in rows:
         fig.add_bar(y=[name], x=[val], orientation="h", marker_color=PURPLE if present else "#D9D6E0",
@@ -337,8 +337,8 @@ with tab_demo:
                     ("Reading the page", f"{prof['vertical']}, {prof['subtopic']}, {prof['stage']} stage: page score {prof['page_score']}"),
                     ("Reading how they arrived", f"Referrer {SOURCES[src]['header']} means {res['referral']['type']}: "
                      + (f"arrival score {res['referral']['score']}" if res['referral']['present'] else "no referrer, weight moved to other signals")),
-                    ("Reading the journey this visit", (f"{len(prior)} earlier page(s), {res['session']['related']} related: journey score {res['session']['score']}"
-                                                        if res['session']['present'] else "First page of the visit: signal skipped, no penalty")),
+                    ("Reading the journey this visit", (f"{res['session']['related']} related page(s) earlier in this visit: bonus +{res['contrib'].get('journey boost', 0)}"
+                                                        if res['session']['related'] else "No related pages earlier in this visit: no bonus, no penalty")),
                     ("Scoring the moment", f"Intent Moment Score {res['score']}, {res['stage']}, {res['confidence']} confidence"),
                     ("Running the auction", f"{len(auc['bids'])} eligible bids, winner "
                      + (f"{auc['winner']['advertiser']} at Rs {auc['winner']['bid_cpm']} CPM" if auc['winner'] else "none")),
@@ -593,8 +593,8 @@ with tab_hood:
 
     head("THE RULES")
     st.markdown(
-        f"- **Score** = {WEIGHTS['page']} × Page + {WEIGHTS['referral']} × Referral + {WEIGHTS['session']} × Session. "
-        "A missing signal is skipped and the weights re-balance: a first page or a stripped referrer never counts against the reader\n"
+        "- **Score** = base from Page (weight 4) and Arrival (weight 3), plus a **journey bonus**: +6 for 1 related page earlier in "
+        "this visit, +12 for 2, +15 for 3 or more. A first page, unrelated pages or a stripped referrer never count against the reader\n"
         "- **Arrival is scored by how they came, not by platform:** clicked an ad or cited by an AI assistant = high, search = medium-high, "
         "newsletter = medium, organic social scroll = low-medium. Read from the Referer header and URL tags. Starting values, set per vertical in the shadow test\n"
         "- **Stages:** 0 to 40 Browsing, 41 to 70 Researching, 71 to 100 Ready to act\n"

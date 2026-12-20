@@ -16,17 +16,24 @@ def stage_for(score):
     return "Browsing"
 
 
+JOURNEY_BOOST = {1: 6, 2: 12}  # 3 or more related pages: +15
+
+
 def combine(page, ref, ses):
-    # The journey only counts when this visit has earlier pages: a bonus, never a penalty.
+    """Page and arrival make the base score. The journey is a pure bonus: related pages
+    earlier in this visit add points; no pages or unrelated pages never lower the score."""
     parts = {"page": page["page_score"]}
-    if ses["present"]:
-        parts["session"] = ses["score"]
     if ref["present"]:
         parts["referral"] = ref["score"]
     total_w = sum(WEIGHTS[k] for k in parts)
     contrib = {k: WEIGHTS[k] * v / total_w for k, v in parts.items()}
-    score = round(sum(contrib.values()))
-    present = 1 + int(ref["present"]) + int(ses["present"])
+    base = sum(contrib.values())
+    n_rel = ses.get("related", 0)
+    boost = JOURNEY_BOOST.get(n_rel, 15) if n_rel > 0 else 0
+    if boost:
+        contrib["journey boost"] = boost
+    score = min(100, round(base + boost))
+    present = 1 + int(ref["present"]) + int(n_rel > 0)
     confidence = {3: "High", 2: "Medium", 1: "Low"}[present]
     return score, contrib, confidence, present
 
@@ -52,8 +59,8 @@ def run(page_profile, source, topic, prior_pages, extra_pages=None):
     reasons = [
         f"Page: {page['subtopic']}, {page['stage'].lower()} stage ({page['page_score']}/100)",
         f"Arrival: {ref['reason']}" + (f" ({ref['score']}/100)" if ref["present"] else ""),
-        f"Journey: {ses['reason']} ({ses['score']}/100)" if ses["present"]
-        else "Journey: first page of the visit, so this signal is skipped (no penalty)",
+        (f"Journey: {ses['reason']}: bonus +{contrib.get('journey boost', 0)}" if ses["related"]
+         else "Journey: no related pages earlier in this visit, so no bonus (and no penalty)"),
     ]
     if not ref["present"]:
         reasons.append("Referrer missing: weights re-balanced over the other two signals, confidence lowered")
