@@ -1,292 +1,318 @@
 [
- {
-  "id": "fundwise",
-  "advertiser": "FundWise",
-  "vertical": "Finance",
-  "min_score": 71,
-  "bid_cpm": 125,
-  "headline": "Start a SIP from Rs 500",
-  "line": "Compare 1,500+ funds. Zero commission.",
-  "deal": "Ready to act (71 to 100)"
- },
- {
-  "id": "loanlite",
-  "advertiser": "LoanLite",
-  "vertical": "Finance",
-  "min_score": 41,
-  "bid_cpm": 108,
-  "headline": "Personal loan in 10 minutes",
-  "line": "Rates from 10.5%. Fully digital.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "platinum",
-  "advertiser": "Platinum Rewards Card",
-  "vertical": "Finance",
-  "min_score": 41,
-  "bid_cpm": 100,
-  "headline": "5x rewards on dining",
-  "line": "Lifetime free credit card.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "drivetest",
-  "advertiser": "UrbanSUV",
-  "vertical": "Auto",
-  "min_score": 71,
-  "bid_cpm": 112,
-  "headline": "Book a test drive at home",
-  "line": "New 2027 hybrid SUV. Free doorstep test drive.",
-  "deal": "Ready to act (71 to 100)"
- },
- {
-  "id": "carloan",
-  "advertiser": "DriveFin",
-  "vertical": "Auto",
-  "min_score": 41,
-  "bid_cpm": 96,
-  "headline": "Car loans from 8.9%",
-  "line": "Instant approval, 100% on-road funding.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "autoins",
-  "advertiser": "SafeRide Insurance",
-  "vertical": "Auto",
-  "min_score": 0,
-  "bid_cpm": 78,
-  "headline": "Car insurance in 2 minutes",
-  "line": "Compare 20 insurers.",
-  "deal": "Open contextual"
- },
- {
-  "id": "goahotels",
-  "advertiser": "StayCoast",
-  "vertical": "Travel",
-  "min_score": 71,
-  "bid_cpm": 100,
-  "headline": "Goa beach stays from Rs 2,999",
-  "line": "Free cancellation. Book for December now.",
-  "deal": "Ready to act (71 to 100)"
- },
- {
-  "id": "travelcard",
-  "advertiser": "SkyMiles Card",
-  "vertical": "Travel",
-  "min_score": 41,
-  "bid_cpm": 86,
-  "headline": "4x points on flights",
-  "line": "Free lounge access, 8 visits a year.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "luggage",
-  "advertiser": "PackRight",
-  "vertical": "Travel",
-  "min_score": 0,
-  "bid_cpm": 70,
-  "headline": "Cabin bags, 40% off",
-  "line": "Lightweight, 5-year warranty.",
-  "deal": "Open contextual"
- },
- {
-  "id": "trustbank",
-  "advertiser": "TrustBank",
-  "vertical": "Finance",
-  "min_score": 0,
-  "bid_cpm": 88,
-  "headline": "Banking made simple",
-  "line": "Open a savings account in minutes.",
-  "deal": "Open contextual"
- },
- {
-  "id": "catprep",
-  "advertiser": "CATPrep Pro",
-  "vertical": "Education",
-  "min_score": 71,
-  "bid_cpm": 108,
-  "headline": "Final 30-day CAT mock series",
-  "line": "Percentile predictor + IIM interview prep. Enroll today.",
-  "deal": "Ready to act (71 to 100)"
- },
- {
-  "id": "mbacompass",
-  "advertiser": "MBA Compass",
-  "vertical": "Education",
-  "min_score": 41,
-  "bid_cpm": 94,
-  "headline": "Compare 60+ B-schools",
-  "line": "Cutoffs, fees and placements side by side.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "learnsphere",
-  "advertiser": "LearnSphere",
-  "vertical": "Education",
-  "min_score": 0,
-  "bid_cpm": 74,
-  "headline": "Learn from top educators",
-  "line": "Free courses in business, tech and design.",
-  "deal": "Open contextual"
- },
- {
-  "id": "pixelphone",
-  "advertiser": "Pixelon X5",
-  "vertical": "Tech",
-  "min_score": 71,
-  "bid_cpm": 98,
-  "headline": "Pre-order the X5 today",
-  "line": "No-cost EMI and Rs 5,000 exchange bonus.",
-  "deal": "Ready to act (71 to 100)"
- },
- {
-  "id": "gadgetguru",
-  "advertiser": "GadgetGuru",
-  "vertical": "Tech",
-  "min_score": 41,
-  "bid_cpm": 84,
-  "headline": "Compare phones and laptops",
-  "line": "Specs, prices and expert scores in one place.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "cloudbox",
-  "advertiser": "CloudBox",
-  "vertical": "Tech",
-  "min_score": 0,
-  "bid_cpm": 62,
-  "headline": "100 GB cloud storage free",
-  "line": "Back up photos from every device.",
-  "deal": "Open contextual"
- },
- {
-  "id": "carefirst",
-  "advertiser": "CareFirst Health Cover",
-  "vertical": "Health",
-  "min_score": 71,
-  "bid_cpm": 96,
-  "headline": "Health cover from Rs 499 a month",
-  "line": "Cashless at 10,000+ hospitals. Buy online.",
-  "deal": "Ready to act (71 to 100)"
- },
- {
-  "id": "labnow",
-  "advertiser": "LabNow",
-  "vertical": "Health",
-  "min_score": 41,
-  "bid_cpm": 80,
-  "headline": "Full body checkup at home",
-  "line": "85 tests, reports in 24 hours.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "fitfuel",
-  "advertiser": "FitFuel",
-  "vertical": "Health",
-  "min_score": 0,
-  "bid_cpm": 58,
-  "headline": "Protein that tastes good",
-  "line": "Plant protein, 30% off your first order.",
-  "deal": "Open contextual"
- },
- {
-  "id": "skyhomes",
-  "advertiser": "SkyHomes",
-  "vertical": "Real Estate",
-  "min_score": 71,
-  "bid_cpm": 118,
-  "headline": "Book a site visit this weekend",
-  "line": "3 BHK homes near the metro, from Rs 1.2 Cr.",
-  "deal": "Ready to act (71 to 100)"
- },
- {
-  "id": "homeloanx",
-  "advertiser": "HomeLoanX",
-  "vertical": "Real Estate",
-  "min_score": 41,
-  "bid_cpm": 102,
-  "headline": "Home loans from 8.4%",
-  "line": "Check eligibility in 2 minutes.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "rentnest",
-  "advertiser": "RentNest",
-  "vertical": "Real Estate",
-  "min_score": 0,
-  "bid_cpm": 80,
-  "headline": "Find a flat without brokers",
-  "line": "Verified owners, zero brokerage.",
-  "deal": "Open contextual"
- },
- {
-  "id": "hirefast",
-  "advertiser": "HireFast",
-  "vertical": "Jobs",
-  "min_score": 71,
-  "bid_cpm": 90,
-  "headline": "Apply to 500+ product roles",
-  "line": "Get matched with recruiters this week.",
-  "deal": "Ready to act (71 to 100)"
- },
- {
-  "id": "resumeai",
-  "advertiser": "ResumeCraft",
-  "vertical": "Jobs",
-  "min_score": 41,
-  "bid_cpm": 76,
-  "headline": "Build an ATS-ready resume",
-  "line": "Templates loved by recruiters.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "skillup",
-  "advertiser": "SkillUp",
-  "vertical": "Jobs",
-  "min_score": 0,
-  "bid_cpm": 56,
-  "headline": "Upskill in 6 weeks",
-  "line": "Live cohorts in data, product and design.",
-  "deal": "Open contextual"
- },
- {
-  "id": "dinedash",
-  "advertiser": "DineDash",
-  "vertical": "Food",
-  "min_score": 71,
-  "bid_cpm": 72,
-  "headline": "50% off your first order",
-  "line": "Delivery in 30 minutes near you.",
-  "deal": "Ready to act (71 to 100)"
- },
- {
-  "id": "chefbox",
-  "advertiser": "ChefBox",
-  "vertical": "Food",
-  "min_score": 41,
-  "bid_cpm": 62,
-  "headline": "Meal kits for busy weeks",
-  "line": "Fresh ingredients, 20-minute recipes.",
-  "deal": "Researching (41 to 70)"
- },
- {
-  "id": "spicecraft",
-  "advertiser": "SpiceCraft",
-  "vertical": "Food",
-  "min_score": 0,
-  "bid_cpm": 46,
-  "headline": "Spices straight from farms",
-  "line": "Free shipping above Rs 499.",
-  "deal": "Open contextual"
- },
- {
-  "id": "streamflix",
-  "advertiser": "StreamFlix",
-  "vertical": "Any",
-  "min_score": 0,
-  "bid_cpm": 45,
-  "headline": "New shows every Friday",
-  "line": "First month free.",
-  "deal": "Open run-of-site"
- }
+  {
+    "id": "fundwise",
+    "advertiser": "FundWise",
+    "vertical": "Finance",
+    "min_score": 71,
+    "bid_cpm": 125,
+    "headline": "Start a SIP from Rs 500",
+    "line": "Compare 1,500+ funds. Zero commission.",
+    "deal": "Ready to act (71 to 100)",
+    "topic": "Investing"
+  },
+  {
+    "id": "fundcompare",
+    "advertiser": "FundCompare",
+    "vertical": "Finance",
+    "topic": "Investing",
+    "min_score": 41,
+    "bid_cpm": 108,
+    "headline": "Compare top SIP funds of 2027",
+    "line": "Returns, risk and costs side by side.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "moneybasics",
+    "advertiser": "MoneyBasics",
+    "vertical": "Finance",
+    "topic": "Investing",
+    "min_score": 0,
+    "bid_cpm": 85,
+    "headline": "What is a SIP? Free 5-minute guide",
+    "line": "Learn the basics before you invest.",
+    "deal": "Open contextual"
+  },
+  {
+    "id": "drivetest",
+    "advertiser": "UrbanSUV",
+    "vertical": "Auto",
+    "min_score": 71,
+    "bid_cpm": 112,
+    "headline": "Book a test drive at home",
+    "line": "New 2027 hybrid SUV. Free doorstep test drive.",
+    "deal": "Ready to act (71 to 100)"
+  },
+  {
+    "id": "carloan",
+    "advertiser": "DriveFin",
+    "vertical": "Auto",
+    "min_score": 41,
+    "bid_cpm": 96,
+    "headline": "Car loans from 8.9%",
+    "line": "Instant approval, 100% on-road funding.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "autoins",
+    "advertiser": "SafeRide Insurance",
+    "vertical": "Auto",
+    "min_score": 0,
+    "bid_cpm": 78,
+    "headline": "Car insurance in 2 minutes",
+    "line": "Compare 20 insurers.",
+    "deal": "Open contextual"
+  },
+  {
+    "id": "goahotels",
+    "advertiser": "StayCoast",
+    "vertical": "Travel",
+    "min_score": 71,
+    "bid_cpm": 100,
+    "headline": "Goa beach stays from Rs 2,999",
+    "line": "Free cancellation. Book for December now.",
+    "deal": "Ready to act (71 to 100)"
+  },
+  {
+    "id": "tripcompare",
+    "advertiser": "TripCompare",
+    "vertical": "Travel",
+    "min_score": 41,
+    "bid_cpm": 86,
+    "headline": "Compare 200+ holiday packages",
+    "line": "Flights, stays and transfers in one price.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "luggage",
+    "advertiser": "PackRight",
+    "vertical": "Travel",
+    "min_score": 0,
+    "bid_cpm": 70,
+    "headline": "Cabin bags, 40% off",
+    "line": "Lightweight, 5-year warranty.",
+    "deal": "Open contextual"
+  },
+  {
+    "id": "trustbank",
+    "advertiser": "TrustBank",
+    "vertical": "Finance",
+    "min_score": 0,
+    "bid_cpm": 88,
+    "headline": "Banking made simple",
+    "line": "Open a savings account in minutes.",
+    "deal": "Open contextual",
+    "topic": "Loans & Banking"
+  },
+  {
+    "id": "loanlite",
+    "advertiser": "LoanLite",
+    "vertical": "Finance",
+    "topic": "Loans & Banking",
+    "min_score": 71,
+    "bid_cpm": 115,
+    "headline": "Personal loan in 10 minutes",
+    "line": "Rates from 10.5%. Fully digital.",
+    "deal": "Ready to act (71 to 100)"
+  },
+  {
+    "id": "rateradar",
+    "advertiser": "RateRadar",
+    "vertical": "Finance",
+    "topic": "Loans & Banking",
+    "min_score": 41,
+    "bid_cpm": 100,
+    "headline": "Compare loan rates from 20 banks",
+    "line": "See your best rate in 2 minutes.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "catprep",
+    "advertiser": "CATPrep Pro",
+    "vertical": "Education",
+    "min_score": 71,
+    "bid_cpm": 108,
+    "headline": "Final 30-day CAT mock series",
+    "line": "Percentile predictor + IIM interview prep. Enroll today.",
+    "deal": "Ready to act (71 to 100)"
+  },
+  {
+    "id": "mbacompass",
+    "advertiser": "MBA Compass",
+    "vertical": "Education",
+    "min_score": 41,
+    "bid_cpm": 94,
+    "headline": "Compare 60+ B-schools",
+    "line": "Cutoffs, fees and placements side by side.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "learnsphere",
+    "advertiser": "LearnSphere",
+    "vertical": "Education",
+    "min_score": 0,
+    "bid_cpm": 74,
+    "headline": "Learn from top educators",
+    "line": "Free courses in business, tech and design.",
+    "deal": "Open contextual"
+  },
+  {
+    "id": "pixelphone",
+    "advertiser": "Pixelon X5",
+    "vertical": "Tech",
+    "min_score": 71,
+    "bid_cpm": 98,
+    "headline": "Pre-order the X5 today",
+    "line": "No-cost EMI and Rs 5,000 exchange bonus.",
+    "deal": "Ready to act (71 to 100)"
+  },
+  {
+    "id": "gadgetguru",
+    "advertiser": "GadgetGuru",
+    "vertical": "Tech",
+    "min_score": 41,
+    "bid_cpm": 84,
+    "headline": "Compare phones and laptops",
+    "line": "Specs, prices and expert scores in one place.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "cloudbox",
+    "advertiser": "CloudBox",
+    "vertical": "Tech",
+    "min_score": 0,
+    "bid_cpm": 62,
+    "headline": "100 GB cloud storage free",
+    "line": "Back up photos from every device.",
+    "deal": "Open contextual"
+  },
+  {
+    "id": "carefirst",
+    "advertiser": "CareFirst Health Cover",
+    "vertical": "Health",
+    "min_score": 71,
+    "bid_cpm": 96,
+    "headline": "Health cover from Rs 499 a month",
+    "line": "Cashless at 10,000+ hospitals. Buy online.",
+    "deal": "Ready to act (71 to 100)"
+  },
+  {
+    "id": "labnow",
+    "advertiser": "LabNow",
+    "vertical": "Health",
+    "min_score": 41,
+    "bid_cpm": 80,
+    "headline": "Full body checkup at home",
+    "line": "85 tests, reports in 24 hours.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "fitfuel",
+    "advertiser": "FitFuel",
+    "vertical": "Health",
+    "min_score": 0,
+    "bid_cpm": 58,
+    "headline": "Protein that tastes good",
+    "line": "Plant protein, 30% off your first order.",
+    "deal": "Open contextual"
+  },
+  {
+    "id": "skyhomes",
+    "advertiser": "SkyHomes",
+    "vertical": "Real Estate",
+    "min_score": 71,
+    "bid_cpm": 118,
+    "headline": "Book a site visit this weekend",
+    "line": "3 BHK homes near the metro, from Rs 1.2 Cr.",
+    "deal": "Ready to act (71 to 100)"
+  },
+  {
+    "id": "homeloanx",
+    "advertiser": "HomeLoanX",
+    "vertical": "Real Estate",
+    "min_score": 41,
+    "bid_cpm": 102,
+    "headline": "Home loans from 8.4%",
+    "line": "Check eligibility in 2 minutes.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "rentnest",
+    "advertiser": "RentNest",
+    "vertical": "Real Estate",
+    "min_score": 0,
+    "bid_cpm": 80,
+    "headline": "Find a flat without brokers",
+    "line": "Verified owners, zero brokerage.",
+    "deal": "Open contextual"
+  },
+  {
+    "id": "hirefast",
+    "advertiser": "HireFast",
+    "vertical": "Jobs",
+    "min_score": 71,
+    "bid_cpm": 90,
+    "headline": "Apply to 500+ product roles",
+    "line": "Get matched with recruiters this week.",
+    "deal": "Ready to act (71 to 100)"
+  },
+  {
+    "id": "resumeai",
+    "advertiser": "ResumeCraft",
+    "vertical": "Jobs",
+    "min_score": 41,
+    "bid_cpm": 76,
+    "headline": "Build an ATS-ready resume",
+    "line": "Templates loved by recruiters.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "skillup",
+    "advertiser": "SkillUp",
+    "vertical": "Jobs",
+    "min_score": 0,
+    "bid_cpm": 56,
+    "headline": "Upskill in 6 weeks",
+    "line": "Live cohorts in data, product and design.",
+    "deal": "Open contextual"
+  },
+  {
+    "id": "dinedash",
+    "advertiser": "DineDash",
+    "vertical": "Food",
+    "min_score": 71,
+    "bid_cpm": 72,
+    "headline": "50% off your first order",
+    "line": "Delivery in 30 minutes near you.",
+    "deal": "Ready to act (71 to 100)"
+  },
+  {
+    "id": "chefbox",
+    "advertiser": "ChefBox",
+    "vertical": "Food",
+    "min_score": 41,
+    "bid_cpm": 62,
+    "headline": "Meal kits for busy weeks",
+    "line": "Fresh ingredients, 20-minute recipes.",
+    "deal": "Researching (41 to 70)"
+  },
+  {
+    "id": "spicecraft",
+    "advertiser": "SpiceCraft",
+    "vertical": "Food",
+    "min_score": 0,
+    "bid_cpm": 46,
+    "headline": "Spices straight from farms",
+    "line": "Free shipping above Rs 499.",
+    "deal": "Open contextual"
+  },
+  {
+    "id": "streamflix",
+    "advertiser": "StreamFlix",
+    "vertical": "Any",
+    "min_score": 0,
+    "bid_cpm": 45,
+    "headline": "New shows every Friday",
+    "line": "First month free.",
+    "deal": "Open run-of-site"
+  }
 ]

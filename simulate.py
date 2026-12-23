@@ -5,7 +5,7 @@ import pandas as pd
 
 from engine import ARTICLES, SITE_PAGES
 from engine.auction import run_auction
-from engine.page import profile_from_article
+from engine.page import page_topic, profile_from_article
 from engine.score import run
 
 SOURCE_MIX = [
@@ -42,7 +42,7 @@ def simulate(n=8000, seed=7):
         src = rng.choices(srcs, weights=wts)[0]
         prior = _prior_pages(rng, art["vertical"])
         r = run(prof, src, "", prior)
-        a = run_auction(art["vertical"], r["score"], r["confidence"])
+        a = run_auction(art["vertical"], r["score"], r["confidence"], topic=page_topic(prof))
         w = a["winner"]
         rows.append({
             "article": art["title"],

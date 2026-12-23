@@ -7,8 +7,10 @@ CATEGORY_CPM = {"Finance": 95, "Auto": 85, "Travel": 75, "Education": 80, "Tech"
                 "Real Estate": 90, "Jobs": 60, "Food": 50, "Other": 55}
 
 
-def eligible(ad, vertical, score, confidence):
+def eligible(ad, vertical, score, confidence, topic=None):
     if ad["vertical"] not in (vertical, "Any"):
+        return False
+    if topic and ad.get("topic") and ad["topic"] != topic:
         return False
     if score < ad["min_score"]:
         return False
@@ -25,10 +27,16 @@ def bid_for(ad, score):
     return round(ad["bid_cpm"] * (0.85 + 0.30 * score / 100))
 
 
-def run_auction(vertical, score, confidence, floor_on=True):
+def page_matched_ad(vertical, topic=None):
+    """Without Intent Moments: the highest bidder that fits the page tag wins, same ad for every reader."""
+    fits = [a for a in ADS if a["vertical"] == vertical and not (topic and a.get("topic") and a["topic"] != topic)]
+    return max(fits, key=lambda a: a["bid_cpm"]) if fits else None
+
+
+def run_auction(vertical, score, confidence, floor_on=True, topic=None):
     t = time.perf_counter()
     bids = [dict(a, base_bid=a["bid_cpm"], bid_cpm=bid_for(a, score))
-            for a in ADS if eligible(a, vertical, score, confidence)]
+            for a in ADS if eligible(a, vertical, score, confidence, topic)]
     bids.sort(key=lambda a: -a["bid_cpm"])
     floor = CATEGORY_CPM.get(vertical, 55) if (floor_on and score >= 80 and confidence != "Low") else 0
     winner = None

@@ -9,9 +9,9 @@ import streamlit as st
 from engine import ARTICLES, SITE_PAGES
 from engine.ai import available_keys, find_working_model
 from engine import ADS
-from engine.auction import CATEGORY_CPM, run_auction
+from engine.auction import CATEGORY_CPM, page_matched_ad, run_auction
 from engine.creative import ad_html
-from engine.page import classify_keywords, classify_llm, profile_from_article
+from engine.page import classify_keywords, classify_llm, page_topic, profile_from_article
 from engine.referral import SOURCES
 from engine.score import WEIGHTS, run, stage_for
 from simulate import CTR_BY_STAGE, simulate
@@ -128,7 +128,7 @@ def ad_card(auc):
         f'<div class="adv">{esc(w["advertiser"])}</div><div class="hl">{esc(w["headline"])}</div>'
         f'<div class="im-muted">{esc(w["line"])}</div>'
         f'<div style="margin-top:8px"><b>CPM paid: Rs {w["bid_cpm"]}</b> '
-        f'<span class="im-muted">vs Rs {auc["flat_cpm"]} for a one-label "{esc(w["vertical"] if w["vertical"] != "Any" else "run-of-site")}" impression today '
+        f'<span class="im-muted">vs Rs {auc["flat_cpm"]} for the same "{esc(w["vertical"] if w["vertical"] != "Any" else "run-of-site")}" impression without Intent Moments '
         f'({lift:+.0f}%)</span></div></div>',
         unsafe_allow_html=True,
     )
@@ -211,7 +211,7 @@ def publisher_page(art, src_header, ad=None, waiting=False):
 def serve(profile, source, topic, prior, extra=None):
     t0 = time.perf_counter()
     res = run(profile, source, topic, prior, extra)
-    auc = run_auction(profile["vertical"], res["score"], res["confidence"])
+    auc = run_auction(profile["vertical"], res["score"], res["confidence"], topic=page_topic(profile))
     res["timings"]["Auction"] = auc["ms"]
     res["total_ms"] = (time.perf_counter() - t0) * 1000
     return res, auc
@@ -244,7 +244,7 @@ def secrets():
 with st.sidebar:
     st.markdown("### Intent Moments")
     st.caption("Contextual targeting that scores why a reader is here, without third-party cookies or personal data.")
-    st.markdown("**How to use**\n1. Live demo: pick a reader, compare Today vs Intent Moments\n2. Try your own article\n3. Business impact\n4. How it works & privacy\n5. What's next")
+    st.markdown("**How to use**\n1. Live demo: pick a reader, compare Without vs With Intent Moments\n2. Try your own article\n3. Business impact\n4. How it works & privacy\n5. What's next")
     st.divider()
     st.markdown("**AI page reader**")
     keys = available_keys(secrets())
@@ -278,7 +278,7 @@ st.markdown('<div class="im-note">One page load, three privacy-safe signals, one
 st.write("")
 
 STEPS = [
-    ("The problem", "Today the ad server sees only the page label, like <b>Finance</b>. Every reader on that page looks the same and gets the same price."),
+    ("The problem", "Without Intent Moments, the ad server sees only the page tag, like <b>Mutual Funds</b>. Every reader on that page looks the same and gets the same ad at the same price."),
     ("The idea", "On every page load, read three privacy-safe clues: <b>what</b> they are reading, <b>how</b> they arrived, and <b>what they read before</b> on this site."),
     ("The score", "The clues become one <b>Intent Moment Score</b> from 0 to 100: <b>Browsing</b> (0 to 40), <b>Researching</b> (41 to 70), <b>Ready to act</b> (71 to 100)."),
     ("The payoff", "Advertisers bid more for ready readers and pay less per click. Publishers earn more per view. Works with or without an "
@@ -291,7 +291,7 @@ with st.expander("The idea in 4 steps", expanded=False):
     for i, (col, (h, b)) in enumerate(zip(cols, STEPS), start=1):
         col.markdown(f'<div class="im-step"><span class="n">{i}</span><span class="h">{h}</span><div class="b">{b}</div></div>',
                      unsafe_allow_html=True)
-guide("Tab 1: pick an article and a reader, and watch the ad slot fill live. Switch the ad server between Today and Intent Moments to compare. "
+guide("Tab 1: pick an article and a reader, and watch the ad slot fill live. Switch the ad server between Without and With Intent Moments to compare. "
       "Tab 2 lets you try your own article. Tab 3 shows the money.", "START HERE")
 
 tab_demo, tab_try, tab_biz, tab_hood, tab_next = st.tabs(
@@ -301,7 +301,7 @@ tab_demo, tab_try, tab_biz, tab_hood, tab_next = st.tabs(
 with tab_demo:
     if True:
         guide("Choose an article, a reader and an ad server. The page loads the way the reader sees it while the ad server works, "
-              "and the ad slot fills with the ad that won. Switch between <b>Today's ad server</b> and <b>Intent Moments</b> "
+              "and the ad slot fills with the ad that won. Switch between <b>Without Intent Moments</b> and <b>With Intent Moments</b> "
               "for the same reader to see the difference, or keep the ad server fixed and change the reader.<br><br>"
               "<b>Reader has an audience ID?</b> Some readers carry an audience ID (a cookie) that tells buyers <i>who</i> they are, "
               "for example \"in-market for mutual funds\". Turn the switch on to see that case: Intent Moments then adjusts the buyer's bid "
@@ -318,8 +318,8 @@ with tab_demo:
             "Riya: clicked an Instagram ad for this topic, first page": ("Riya", "Clicked an ad (paid social or search)", []),
         }
         who = c2.selectbox("2. Reader", list(READERS))
-        server = c3.radio("3. Ad server", ["Intent Moments", "Today (page-matched ad)"])
-        ours = server == "Intent Moments"
+        server = c3.radio("3. Ad server", ["With Intent Moments", "Without Intent Moments (as it works now)"])
+        ours = server == "With Intent Moments"
         name, src, prior = READERS[who]
         key = (art_id, who, server)
 
@@ -327,7 +327,7 @@ with tab_demo:
         res, auc = serve(prof, src, "", prior)
         st.session_state["last"] = (res, auc, art["url"])
         # Today: Media.net already matches the ad to the page. Same ad, same price for every reader.
-        today_ad = next((a for a in sorted(ADS, key=lambda a: -a["bid_cpm"]) if a["vertical"] == art["vertical"]), None)
+        today_ad = page_matched_ad(art["vertical"], page_topic(prof))
         flat = auc["flat_cpm"]
         ad = auc["winner"] if ours else today_ad
 
@@ -358,7 +358,7 @@ with tab_demo:
                     ("Running the auction", f"Page-relevant ad: {today_ad['advertiser'] if today_ad else 'none'}, about Rs {flat} CPM. "
                      "Nothing tells the auction which readers are close to buying."),
                 ]
-                done = "Ad served by today's contextual targeting: relevant to the page, same ad and price for every reader"
+                done = "Ad served without Intent Moments: fits the page tag, same ad and price for every reader"
             with status_box, st.status(f"Ad request from {art['site']} for {name}...", expanded=True) as stt:
                 for h, d in steps:
                     time.sleep(0.6)
@@ -373,10 +373,10 @@ with tab_demo:
             k1.metric("Intent Moment Score", res["score"], res["stage"], delta_color="off", delta_arrow="off")
             k2.metric("Ad that won", ad["advertiser"] if ad else "None")
             k3.metric("Advertiser paid (CPM)", f"Rs {ad['bid_cpm']}" if ad else "n/a",
-                      f"{(ad['bid_cpm'] / flat - 1) * 100:+.0f}% vs today's Rs {flat}" if ad else None)
-            k4.metric("Today every reader sees", today_ad["advertiser"] if today_ad else "n/a",
+                      f"{(ad['bid_cpm'] / flat - 1) * 100:+.0f}% vs Rs {flat} without Intent Moments" if ad else None)
+            k4.metric("Without Intent Moments, every reader sees", today_ad["advertiser"] if today_ad else "n/a",
                       f"at about Rs {flat}, whoever the reader is", delta_color="off", delta_arrow="off")
-            msg = "Same article, different moment: the ad and the price follow the reader's intent. Switch to Today to compare."
+            msg = "Same article, different moment: the ad and the price follow the reader's intent. Switch to Without Intent Moments to compare."
         else:
             k1.metric("Intent Moment Score", "not used", "page known, moment unknown", delta_color="off", delta_arrow="off")
             k2.metric("Ad shown", ad["advertiser"] if ad else "None")
@@ -384,7 +384,7 @@ with tab_demo:
             k4.metric("With Intent Moments", auc["winner"]["advertiser"] if auc["winner"] else "n/a",
                       f"{res['stage']} reader, Rs {auc['winner']['bid_cpm']} CPM" if auc["winner"] else None,
                       delta_color="off", delta_arrow="off")
-            msg = ("Today's ad already fits the page, but every reader gets it at the same price. The advertiser overpays for casual "
+            msg = ("Without Intent Moments the ad already fits the page, but every reader gets it at the same price. The advertiser overpays for casual "
                    "readers and underbids for ready ones. Switch to Intent Moments to see what changes.")
         st.markdown(f'<div class="im-strip">{msg}</div>', unsafe_allow_html=True)
 
@@ -402,7 +402,7 @@ with tab_demo:
                         f'(built from the last 30 days). It says <b>who</b> this reader is, not what they are doing <b>right now</b>.</div>',
                         unsafe_allow_html=True)
             a1, a2, a3 = st.columns(3)
-            a1.metric("Audience only (today)", f"Rs {aud_bid}", "same bid all month", delta_color="off", delta_arrow="off")
+            a1.metric("Audience only (without Intent Moments)", f"Rs {aud_bid}", "same bid all month", delta_color="off", delta_arrow="off")
             a2.metric("Audience + Intent Moment", f"Rs {combo}",
                       f"{(mult - 1) * 100:+.0f}% for a {res['stage'].lower()} moment ({res['score']})",
                       delta_color="normal" if mult >= 1 else "inverse")
@@ -506,7 +506,7 @@ with tab_try:
 # ---------- ADVERTISER ----------
 with tab_biz:
     df = traffic()
-    guide("Rahul buys ads for a mutual fund app. Today he pays for every Finance page view, even readers who are just browsing. "
+    guide("Rahul buys ads for a mutual fund app. Without Intent Moments he pays for every Finance page view, even readers who are just browsing. "
           "With Intent Moments he sets a <b>minimum score</b> and only pays for readers above it. "
           "<b>Drag the slider:</b> a higher bar means fewer impressions, but a much higher click rate, so each click costs him less.")
     head("RAHUL SETS UP AN INTENT DEAL")
@@ -528,8 +528,8 @@ with tab_biz:
     m1.metric("Share of page views you reach", f"{reach:.0%}")
     m2.metric("Expected CTR", f"{ctr_deal:.2%}", f"{(ctr_deal / ctr_all - 1) * 100:+.0f}% vs all {vert}" if ctr_deal else None)
     m3.metric("Cost per click", f"Rs {cpc_deal:.1f}" if cpc_deal else "n/a",
-              f"{(cpc_deal / cpc_all - 1) * 100:+.0f}% vs today" if cpc_deal else None, delta_color="inverse")
-    m4.metric(f"Cost per click today (all {vert})", f"Rs {cpc_all:.1f}", f"CPM Rs {flat}, CTR {ctr_all:.2%}", delta_color="off", delta_arrow="off")
+              f"{(cpc_deal / cpc_all - 1) * 100:+.0f}% vs without" if cpc_deal else None, delta_color="inverse")
+    m4.metric(f"Cost per click without Intent Moments (all {vert})", f"Rs {cpc_all:.1f}", f"CPM Rs {flat}, CTR {ctr_all:.2%}", delta_color="off", delta_arrow="off")
 
     fig = go.Figure()
     for stage, colr in STAGE_COL.items():
@@ -549,14 +549,14 @@ with tab_biz:
     st.divider()
     df = traffic()
     guide("Priya runs a finance and travel site. <b>RPM</b> is what she earns per 1,000 page views. "
-          "Here the same 8,000 simulated page views are priced two ways: today (one label per page) and with Intent Moments. "
+          "Here the same 8,000 simulated page views are priced two ways: without Intent Moments (one price per page tag) and with Intent Moments. "
           "Ready-to-act readers sell at a premium, so her overall earnings go up.")
-    head("PRIYA'S DASHBOARD: RPM, SCORED VS ONE-LABEL")
+    head("PRIYA'S DASHBOARD: RPM, WITH VS WITHOUT INTENT MOMENTS")
     rpm_s, rpm_f = df.scored_cpm.mean(), df.flat_cpm.mean()
     hi = df[df.stage == "Ready to act"]
     p1, p2, p3, p4 = st.columns(4)
-    p1.metric("RPM with Intent Moments (North Star)", f"Rs {rpm_s:.0f}", f"{(rpm_s / rpm_f - 1) * 100:+.1f}% vs one-label")
-    p2.metric("RPM today (one label per page)", f"Rs {rpm_f:.0f}")
+    p1.metric("RPM with Intent Moments (North Star)", f"Rs {rpm_s:.0f}", f"{(rpm_s / rpm_f - 1) * 100:+.1f}% vs without")
+    p2.metric("RPM without Intent Moments", f"Rs {rpm_f:.0f}")
     p3.metric("CPM on Ready-to-act impressions", f"Rs {hi.scored_cpm.mean():.0f}",
               f"{(hi.scored_cpm.mean() / hi.flat_cpm.mean() - 1) * 100:+.0f}%")
     p4.metric("Fill rate", f"{(df.winner != 'Unfilled').mean():.0%}")
@@ -564,7 +564,7 @@ with tab_biz:
     by_stage = df.groupby("stage").agg(views=("score", "size"), scored=("scored_cpm", "mean"), flat=("flat_cpm", "mean")).reindex(
         ["Browsing", "Researching", "Ready to act"])
     fig = go.Figure()
-    fig.add_bar(x=by_stage.index, y=by_stage.flat, name="Today (one label)", marker_color="#D9D6E0")
+    fig.add_bar(x=by_stage.index, y=by_stage.flat, name="Without Intent Moments", marker_color="#D9D6E0")
     fig.add_bar(x=by_stage.index, y=by_stage.scored, name="With Intent Moments", marker_color=PURPLE)
     fig.update_layout(barmode="group", height=300, title="Average CPM by intent stage (Rs)", margin=dict(l=10, r=10, t=40, b=10),
                       legend=dict(orientation="h"), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
@@ -576,11 +576,11 @@ with tab_biz:
         per["lift"] = (per.scored / per.today - 1) * 100
         per = per.sort_values("scored", ascending=False).round(0).reset_index()
         per["article"] = per["article"].str.split(":").str[0].str.slice(0, 38)
-        per.columns = ["Article", "Avg score", "Today", "Scored", "Lift %"]
+        per.columns = ["Article", "Avg score", "Without IM (Rs)", "With IM (Rs)", "Lift %"]
         st.dataframe(per, width="stretch", hide_index=True)
     st.markdown('<div class="im-strip">Priya\'s deep guides now earn more per view than her listicles. Quality content finally gets a premium.</div>',
                 unsafe_allow_html=True)
-    st.caption("Honest trade-off: browsing impressions sell slightly below today's one-label price, because advertisers now pay for intent. "
+    st.caption("Honest trade-off: browsing impressions sell slightly below the price without Intent Moments, because advertisers now pay for intent. "
                "High-intent pages more than make up for it.")
 
 # ---------- UNDER THE HOOD ----------
@@ -629,7 +629,7 @@ with tab_hood:
         "newsletter = medium, organic social scroll = low-medium. Read from the Referer header and URL tags. Starting values, set per vertical in the shadow test\n"
         "- **Stages:** 0 to 40 Browsing, 41 to 70 Researching, 71 to 100 Ready to act\n"
         "- **Confidence:** 3 signals High, 2 Medium, page only Low. Low confidence never gets Ready-to-act deals\n"
-        "- **Auction:** first-price; advertisers bid on intent deals; for scores of 80+ the publisher floor is the one-label CPM\n"
+        "- **Auction:** first-price; advertisers bid on intent deals; for scores of 80+ the publisher floor is the page-tag CPM\n"
         "- **Search referrers** usually hide the query, so the referral score relies on the source type unless a topic is present")
 
 
@@ -672,7 +672,7 @@ with tab_next:
         boost = round(min(scroll, 100) / 100 * 10 + min(dwell, 180) / 180 * 8 + (10 if tool else 0))
         live = min(100, base["score"] + boost)
         stage = stage_for(live)
-        auc2 = run_auction(prof["vertical"], live, base["confidence"])
+        auc2 = run_auction(prof["vertical"], live, base["confidence"], topic=page_topic(prof))
         st.caption(f"In-page boost: scroll up to +10, time up to +8, tool use +10. Boost now: +{boost}.")
     with b:
         st.plotly_chart(gauge(live, stage, 200), width="stretch", config={"displayModeBar": False}, key="g_next")

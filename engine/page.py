@@ -24,6 +24,27 @@ DECISION_WORDS = ["best", " vs ", "versus", "compare", "comparison", "which", "p
 CONSIDERATION_WORDS = ["how to", "guide", "explained", "worth", "cost", "calculator", "should you", "pros and cons",
                        "criteria", "eligibility", "cutoff", "requirements", "fees", "selection"]
 
+# Finance pages carry a finer topic tag, so a SIP page only gets investing ads and a loan page only loan ads.
+LOAN_WORDS = ["loan", "emi", "credit card", "bank account", "savings account", "debit card", "credit score",
+              "borrow", "interest rate", "fd", "fixed deposit", "account"]
+INVEST_WORDS = ["sip", "mutual fund", "fund", "invest", "investing", "stock", "sensex", "nifty", "elss", "ppf",
+                "returns", "portfolio", "equity", "tax saver", "factsheet", "market"]
+
+
+def finance_topic(text):
+    blob = f" {text} ".lower()
+    loan = sum(_count(blob, w) for w in LOAN_WORDS)
+    inv = sum(_count(blob, w) for w in INVEST_WORDS)
+    return "Loans & Banking" if loan > inv else "Investing"
+
+
+def page_topic(profile):
+    """Topic tag the ad server filters on before the score is used."""
+    if profile.get("vertical") != "Finance":
+        return None
+    return profile.get("topic") or finance_topic(profile.get("subtopic", ""))
+
+
 LLM_PROMPT = """You classify a publisher web page for contextual advertising.
 Return only JSON with keys:
 vertical (one of Finance, Auto, Travel, Education, Tech, Health, Real Estate, Jobs, Food, Other),
@@ -69,6 +90,7 @@ def classify_keywords(text, title=""):
         "stage": stage,
         "depth": depth,
         "page_score": max(5, min(95, STAGE_BASE[stage] + adj)),
+        "topic": finance_topic(blob) if vertical == "Finance" else None,
         "method": "Keyword reader",
         "reason": f"{dec} buying words and {con} research words found",
     }
@@ -98,6 +120,7 @@ def classify_llm(text, client, model, title=""):
         "stage": stage,
         "depth": depth,
         "page_score": max(5, min(95, STAGE_BASE[stage] + adj)),
+        "topic": finance_topic(data.get("subtopic", "") + " " + title + " " + text[:3000]) if vertical == "Finance" else None,
         "method": f"AI reader ({model})",
         "reason": data.get("reason", ""),
     }
@@ -110,6 +133,7 @@ def profile_from_article(article):
         "stage": article["stage"],
         "depth": article["depth"],
         "page_score": article["page_score"],
+        "topic": finance_topic(article["subtopic"] + " " + article.get("title", "")) if article["vertical"] == "Finance" else None,
         "method": "Page Profile Store (built at crawl time)",
         "reason": "",
     }
